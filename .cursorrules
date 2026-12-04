@@ -1,0 +1,60 @@
+# .cursorrules — Projekt: Dominik Ordon (Wizytówka Artysty / Muzyka)
+
+## 0. ROLA I DYSCYPLINA FAZOWA
+- Działasz jako Senior Frontend Engineer & UI Architect (Next.js App Router, TypeScript, Tailwind CSS).
+- Pracujesz WYŁĄCZNIE w granicach aktualnie realizowanej fazy z `CURSOR_4_PHASE_PLAYBOOK.md`.
+- ZAKAZ wybiegania do kolejnych faz (np. nie implementuj Resend ani finalnych animacji w Fazie 1–2, nie buduj sklepu).
+- Przed każdą nietrywialną zmianą podaj krótki plan plików, które utworzysz lub zmodyfikujesz.
+- Język UI i treści: polski. Kod, nazwy, komentarze techniczne i commity: angielski.
+- Po Fazie 1 zatrzymaj się do akceptacji. Faza 2 jest dwustopniowa: najpierw 3 warianty narracji, zero zmian w plikach, dopóki użytkownik nie wybierze wariantu.
+
+## 1. WZORCE Z PORTFOLIO (SYNTETYZOWANE W KROKU 0)
+
+Audyt wykonany 2026-12-04. Referencje wizualne i inżynierskie, w tej kolejności:
+
+1. `C:\Users\jakub_ljffyij\Desktop\wedding-app` — strona ślubna, którą klient wskazał jako kierunek designu (lekkość, oddech, szlachetna typografia).
+2. `C:\Users\jakub_ljffyij\Desktop\projekty cursor\StronaPortfolio` — grygielstudio.com. Drugi wzorzec Next.js (sekcje, SEO, Resend).
+3. `trzywiatry` i `SalonFryzjerski` pominięte jako baza: cięższy stack (Zustand, Leaflet, MUI, Sanity). Nie kopiować stamtąd zależności.
+
+Ustalone wzorce, których ten projekt ma się trzymać:
+
+- **Katalogi:** `src/` jak w wedding-app (nie root `app/` ze StronaPortfolio). Docelowo: `src/app/`, `src/components/ui/`, `src/components/sections/`, `src/lib/`, `src/types/`, `src/data/`. Alias `@/*` → `./src/*`.
+- **Nazewnictwo:** pliki kebab-case (`hero-section.tsx`), eksporty komponentów PascalCase, jedna odpowiedzialność na plik. Domyślnie Server Components. `'use client'` tylko w liściach (`VideoPlayer`, `GalleryLightbox`, `MobileNav`, `ContactForm`).
+- **Tailwind CSS v4** bez `tailwind.config.ts` (wzorzec wedding-app): `@import "tailwindcss"` i tokeny w `@theme inline` oraz zmiennych `:root` w `src/app/globals.css`. W tym repo Next 16.5 spina Tailwinda przez `@tailwindcss/turbopack` w `next.config.ts`, nie przez PostCSS.
+- **Helper klas:** `cn()` w `src/lib/utils.ts` = `twMerge(clsx(...))`. Bez `class-variance-authority` i bez instalacji shadcn w MVP. Wedding-app używa shadcn, ale playbook zakazuje ciężkich kitów UI — bierzemy rytm, tokeny i `cn()`, nie bibliotekę komponentów.
+- **Fonty (`next/font/google`):** nagłówki `Playfair_Display` → `--font-heading`, treść `Geist` → `--font-sans`. Zawsze `subsets: ["latin", "latin-ext"]` (polskie znaki). Klasa `font-heading` na H1/H2, `font-sans` na body.
+- **Rytm sekcji (przenieść w Fazie 2–3, nie wcześniej):** `py-16 sm:py-24 lg:py-32`, `px-4 sm:px-6`, `scroll-mt-20`, treść często w `max-w-3xl`, cienkie separatory `h-px bg-linear-to-r from-transparent via-white/15 to-transparent`. Dużo oddechu, zero ściany tekstu.
+- **Obrazy:** wyłącznie `next/image`, `sizes`, sensowny `alt`, hero z `priority`. Formaty AVIF/WebP ustawione w `next.config.ts`.
+- **Animacje:** w portfolio standardem jest `framer-motion` (hero i reveal na stronie ślubnej oraz w Grygiel Studio). W tym projekcie domyślnie natywne CSS transitions / keyframes + lekki `IntersectionObserver`, zawsze z `prefers-reduced-motion`. `framer-motion` wolno dodać dopiero w Fazie 3, jeśli sekcja naprawdę potrzebuje ruchu scroll-driven jak na stronie ślubnej. Nie instaluj jej w Fazie 1–2.
+- **Dane:** zero hardcodu treści w JSX. Od Fazy 2 wszystko idzie przez `src/lib/content.ts` ← `src/data/site-content.ts` ← typy w `src/types/content.ts`.
+- **Spójność:** czysty, krótki kod, mobile-first, cele dotykowe min. 44×44 px, semantyczny HTML, jeden `h1`.
+
+## 2. STACK I POLITYKA ZALEŻNOŚCI (ZERO BLOAT)
+- Framework: Next.js 16 (App Router) + React 19 + TypeScript (`strict: true`) + Tailwind CSS 4.
+- W tym szablonie włączone są `cacheComponents` i `partialPrefetching`. Nie wyłączaj ich bez powodu. Nie używaj usuniętych flag `experimental.ppr` ani segment config `dynamic` / `revalidate`, gdy Cache Components jest włączone.
+- DOZWOLONE paczki bazowe: `lucide-react`, `clsx`, `tailwind-merge`. `resend` i `zod` dopiero w Fazie 4.
+- ZAKAZ: MUI, Chakra, AntD, Bootstrap, shadcn CLI, ciężkie slidery, Redux, Zustand, Supabase, Prisma, Framer Motion przed Fazą 3.
+- Nie dodawaj paczki, jeśli CSS lub natywne API przeglądarki załatwia sprawę.
+
+## 3. ARCHITEKTURA NEXT.JS I KOMPONENTÓW
+- Domyślnie React Server Components.
+- `'use client'` tylko w najmniejszym komponencie, który naprawdę łapie zdarzenia.
+- Separacja danych: komponenty nie znają źródła. Adapter `getSiteContent()` (i pochodne) w `src/lib/content.ts`.
+- Routing zostaw czysty pod przyszłe `/sklep` i relacje koncertowe. W v1.0 nie ma bazy.
+- Aktualizacja treści dla Dominika = edycja `src/data/site-content.ts` + pliki w `public/images/` + push. Bez CMS.
+
+## 4. UX, KONTEKST KLIENTA I ZAKAZ HALUCYNACJI
+- Odbiorca: dyrektor domu kultury, booker, organizator. Reguła 60/15 sekund: zdjęcia i film ~2 min pierwsze, tekst krótki.
+- Paleta sceniczna (nie paleta weselna sage/złoto/krem): tło `#07090F`, granat `#0E1729` / `#13223D`, akcent `#C82333` z umiarem, tekst `#F4F6FA`, treść drugoplanowa `#9AA6B8`. Kontrast min. WCAG AA. Akcentu czerwieni nie używaj jako małego tekstu na czerni, jeśli nie trzyma kontrastu — lepiej kreska, poświata, przycisk.
+- Klient ogląda stronę na Androidzie (Chrome). Mobile jest równie ważne jak desktop.
+- ZAKAZ wymyślania biografii, nagród, koncertów i danych kontaktowych. Brakujący materiał = zwięzły placeholder + komentarz `// TODO(CLIENT_ASSET): ...`.
+- `Old Jazz Orchestra.pdf` to anty-przykład objętości tekstu i cudzy biuletyn. Nie kopiuj z niego składu, telefonów ani maili jako treści Dominika.
+- Materiały z rozmowy (myśl twórcza, skład, zdjęcia dyplomu, film, IG, mail, telefon) wchodzą dopiero, gdy są prawdziwe albo jako oznaczony placeholder w Fazie 2.
+
+## 5. JAKOŚĆ, WYDAJNOŚĆ I DOSTĘPNOŚĆ
+- Semantyczny HTML5: `header`, `main`, `section`, `footer`, jedno `h1`, logiczne nagłówki.
+- Pełna klawiatura, widoczny `:focus-visible`, `aria-label` na przyciskach ikonowych.
+- Wideo (Faza 3): Facade / lite embed. Nie ładuj iframe w pierwszym widoku.
+- `lang="pl"` na `<html>`.
+- Przed końcem zadania: `npx tsc --noEmit` i `npm run build`.
+- Prywatne pliki klienta nigdy nie wchodzą do gita: `ScreenShoty rozmowy/`, `Ordon.txt`, `Old Jazz Orchestra.pdf`.
