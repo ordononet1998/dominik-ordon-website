@@ -12,17 +12,17 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
           {gallery.heading}
         </h2>
         <p className="mt-3 max-w-xl text-muted">{gallery.note}</p>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4">
+        <ul className="mt-4 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:mx-auto lg:max-w-3xl">
           {gallery.slots.map((slot, index) => (
             <li key={slot.id}>
               <Reveal delay={index * 80}>
               <figure className="ojo-zoom overflow-hidden rounded-2xl border border-white/10 bg-navy">
-                <div className="relative aspect-[3/4]">
+                <div className="relative aspect-[3/4] lg:aspect-[5/6]">
                   <Image
                     src={slot.src}
                     alt={slot.alt}
                     fill
-                    sizes="(min-width: 1024px) 40vw, 50vw"
+                    sizes="(min-width: 1024px) 360px, 50vw"
                     className="object-cover"
                     style={{ objectPosition: slot.id === "bass" ? "center 40%" : "center 18%" }}
                   />
