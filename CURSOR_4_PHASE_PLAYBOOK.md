@@ -3,6 +3,8 @@
 > **Rola dokumentu:** Kompleksowy przewodnik architektoniczno-wdrożeniowy dla tandemu **Tech Lead (Ty) + Cursor AI**.  
 > **Cel:** Sprawna, bezbłędna realizacja lekkiej, wizerunkowej strony muzycznej w **Next.js (App Router)** w 4 kontrolowanych fazach — z gwarancją spójności z portfolio, zerowym ryzykiem halucynacji i czystą ścieżką rozbudowy (aktualizacje koncertowe + przyszły sklep).
 
+> **Korekta z 4 grudnia 2026:** strona jest wizytówką zespołu **Old Jazz Orchestra**, nie osobistą stroną Dominika. Dominik Ordon jest zleceniodawcą i gra na banjo oraz śpiewa. Sam nazwał efekt wizytówką i sam skrócił zakres: zdjęcia, myśl twórcza, skład, film w oknie, Instagram, mail, telefon. Biuletyn jest źródłem faktów o zespole i przykładem zbyt długiego tekstu, nie makietą strony. Zdjęcia, film i Instagram nadal czekają na materiały.
+
 ---
 
 ## 1. Executive Brief & Destylat Wymagań Klienta

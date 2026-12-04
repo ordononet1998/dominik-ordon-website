@@ -1,4 +1,6 @@
-# .cursorrules — Projekt: Dominik Ordon (Wizytówka Artysty / Muzyka)
+# .cursorrules — Projekt: Old Jazz Orchestra (Wizytówka zespołu)
+
+Strona jest wizytówką zespołu **Old Jazz Orchestra**. Dominik Ordon jest zleceniodawcą i członkiem składu (banjo, wokal), nie bohaterem strony. Nazwa na stronie: „Old Jazz Orchestra” — tak jest w biuletynie.
 
 ## 0. ROLA I DYSCYPLINA FAZOWA
 - Działasz jako Senior Frontend Engineer & UI Architect (Next.js App Router, TypeScript, Tailwind CSS).
@@ -41,15 +43,29 @@ Ustalone wzorce, których ten projekt ma się trzymać:
 - `'use client'` tylko w najmniejszym komponencie, który naprawdę łapie zdarzenia.
 - Separacja danych: komponenty nie znają źródła. Adapter `getSiteContent()` (i pochodne) w `src/lib/content.ts`.
 - Routing zostaw czysty pod przyszłe `/sklep` i relacje koncertowe. W v1.0 nie ma bazy.
-- Aktualizacja treści dla Dominika = edycja `src/data/site-content.ts` + pliki w `public/images/` + push. Bez CMS.
+- Aktualizacja treści zespołu = edycja `src/data/site-content.ts` + pliki w `public/images/` + push. Bez CMS. Zleceniodawcą zmian jest Dominik Ordon.
 
-## 4. UX, KONTEKST KLIENTA I ZAKAZ HALUCYNACJI
-- Odbiorca: dyrektor domu kultury, booker, organizator. Reguła 60/15 sekund: zdjęcia i film ~2 min pierwsze, tekst krótki.
-- Paleta sceniczna (nie paleta weselna sage/złoto/krem): tło `#07090F`, granat `#0E1729` / `#13223D`, akcent `#C82333` z umiarem, tekst `#F4F6FA`, treść drugoplanowa `#9AA6B8`. Kontrast min. WCAG AA. Akcentu czerwieni nie używaj jako małego tekstu na czerni, jeśli nie trzyma kontrastu — lepiej kreska, poświata, przycisk.
-- Klient ogląda stronę na Androidzie (Chrome). Mobile jest równie ważne jak desktop.
-- ZAKAZ wymyślania biografii, nagród, koncertów i danych kontaktowych. Brakujący materiał = zwięzły placeholder + komentarz `// TODO(CLIENT_ASSET): ...`.
-- `Old Jazz Orchestra.pdf` to anty-przykład objętości tekstu i cudzy biuletyn. Nie kopiuj z niego składu, telefonów ani maili jako treści Dominika.
-- Materiały z rozmowy (myśl twórcza, skład, zdjęcia dyplomu, film, IG, mail, telefon) wchodzą dopiero, gdy są prawdziwe albo jako oznaczony placeholder w Fazie 2.
+## 4. CO ZAMÓWIŁ DOMINIK I ZAKAZ HALUCYNACJI
+Dominik zamówił wizytówkę zespołu Old Jazz Orchestra. Sam użył tego słowa. PDF jest treścią tej wizytówki, nie układem do skopiowania.
+
+Jego lista, potwierdzona w rozmowie:
+- strona informacyjna, bez sklepu, prosta
+- zdjęcia, przede wszystkim z dyplomu; później pojedyncze zdjęcia z koncertów
+- opis zespołu i myśli twórczej
+- skład zespołu
+- film pokazowy około 2 min w oknie na stronie
+- Instagram, mail, telefon
+- lekkość jak strona ślubna z portfolio
+- kolory: czerń, ciemny niebieski złamany czerwienią, jak na zdjęciach z dyplomu
+- odbiór na Androidzie
+
+Po co to jest: dyrektor domu kultury albo organizator eventów ma najwyżej minutę, żeby zobaczyć, co zespół oferuje. Film obejrzy przez 10–15 sekund. Najpierw zdjęcie i film, potem krótki tekst.
+
+PDF „Old Jazz Orchestra” wnosi fakty: „Tradycja w świeżym wydaniu”, jazz lat 20. i 30., siedmiu muzyków, baza w Trójmieście, koncerty, gale i eventy, przykładowy repertuar, kontakt (Piotr Szlempo — manager, Piotr Jankowski — lider, oldjazzorchestra@gmail.com). Dominik napisał, że biuletyn ma za dużo tekstu. Na stronę wchodzi skrót tych faktów. Cennik 9000 zł, dojazd, nocleg i rider zostają poza stroną, dopóki o nie nie poprosi.
+
+Czego jeszcze nie ma od niego: wybrane zdjęcia, plik albo link do filmu, Instagram (napisał, że profilu jeszcze nie ma). Brak = placeholder `// TODO(CLIENT_ASSET): ...`. Nic nie wymyślaj: żadnych nagród, koncertów ani telefonów spoza biuletynu i rozmowy.
+
+Paleta w CSS: tło `#07090F`, granat `#0E1729` / `#13223D`, akcent `#C82333` z umiarem, tekst `#F4F6FA`, drugi plan `#9AA6B8`. Kontrast minimum WCAG AA. Czerwieni nie dawaj jako drobnego tekstu na czerni.
 
 ## 5. JAKOŚĆ, WYDAJNOŚĆ I DOSTĘPNOŚĆ
 - Semantyczny HTML5: `header`, `main`, `section`, `footer`, jedno `h1`, logiczne nagłówki.
