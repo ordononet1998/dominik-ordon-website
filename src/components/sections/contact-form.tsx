@@ -47,7 +47,7 @@ export function ContactForm() {
       className="relative flex h-full flex-col rounded-3xl border border-white/10 bg-[#0c1424] px-5 py-6 sm:px-7 sm:py-8"
     >
       <h3 className="font-heading text-3xl">Napisz do zespołu</h3>
-      <p className="mt-2 text-sm text-muted">Wiadomość trafi na pocztę Ordononet.</p>
+      <p className="mt-2 text-sm text-muted">Wiadomość trafi na pocztę OrdoNonet.</p>
       <div className="absolute -left-[9999px]" aria-hidden>
         <label>
           Firma

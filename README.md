@@ -1,6 +1,6 @@
-# Ordononet — wizytówka combo jazzowego
+# OrdoNonet — wizytówka combo jazzowego
 
-Lekka wizytówka Ordononet (Next.js, App Router). Zleceniodawcą jest Dominik Ordon. Na stronie: hero ze sceną, pasek utworów, film promo, opis, skład, galeria i kontakt.
+Lekka wizytówka OrdoNonet (Next.js, App Router). Zleceniodawcą jest Dominik Ordon. Na stronie: hero ze sceną, pasek utworów, film promo, opis, skład, galeria i kontakt.
 
 Materiały klienta (`Ordon.txt`, `Old Jazz Orchestra.pdf`, zrzuty rozmowy) nie należą do tego repozytorium.
 

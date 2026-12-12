@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ordononet",
-    short_name: "Ordononet",
+    name: "OrdoNonet",
+    short_name: "OrdoNonet",
     description: "Wizytówka combo jazzowego i edycja treści.",
     start_url: "/admin",
     scope: "/",

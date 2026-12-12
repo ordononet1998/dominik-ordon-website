@@ -1,16 +1,16 @@
 import type { SiteContent } from "@/types/content";
 
 export const siteContent = {
-  name: "Ordononet",
+  name: "OrdoNonet",
   hero: {
     eyebrow: "Combo jazzowe",
-    title: "Ordononet",
+    title: "OrdoNonet",
     tagline: "Dialog dętych, rytmu i wokalu",
     lead: "Combo założone przez Dominika Ordona w 2026. Kompozycje na płytę „Glass of Life” (2027).",
     primaryCta: { href: "#pokaz", label: "Obejrzyj promo" },
     secondaryCta: { href: "#kontakt", label: "Kontakt" },
     imageSrc: "/images/ordononet/hero.jpg",
-    imageAlt: "Ordononet na scenie w fioletowym świetle, widok z widowni.",
+    imageAlt: "OrdoNonet na scenie w fioletowym świetle, widok z widowni.",
   },
   video: {
     id: "pokaz",
@@ -20,13 +20,13 @@ export const siteContent = {
     pendingNote: "",
     youtubeId: "ejKS5b7y_eY",
     posterSrc: "/images/ordononet/video-poster.jpg",
-    posterAlt: "Kadr z filmu promo Ordononet.",
+    posterAlt: "Kadr z filmu promo OrdoNonet.",
   },
   vision: {
     id: "opis",
     heading: "Opis",
     paragraphs: [
-      "Ordononet to combo jazzowe założone przez Dominika Ordona w 2026 roku, w którym muzyczny dialog przebiega między instrumentami dętymi, sekcją rytmiczną i wokalami.",
+      "OrdoNonet to combo jazzowe założone przez Dominika Ordona w 2026 roku, w którym muzyczny dialog przebiega między instrumentami dętymi, sekcją rytmiczną i wokalami.",
       "Ideą przewodnią utworów jest wzajemne przenikanie się warstwy melodycznej i harmonicznej. Kompozycje zawarte na płycie „Glass of Life”, która ukaże się w 2027 roku, stanowić będą opowieść o codzienności, przemijaniu, zadumie nad rzeczywistością oraz zachwycie nad pięknem stworzenia i muzyki.",
       "Zespół tworzą przyjaciele kompozytora — inspirujące osobowości, których indywidualna wrażliwość nadaje jego utworom nowy wymiar.",
     ],
@@ -53,13 +53,13 @@ export const siteContent = {
   gallery: {
     id: "zdjecia",
     heading: "Galeria",
-    note: "Kadry z koncertu Ordononet.",
+    note: "Kadry z koncertu OrdoNonet.",
     slots: [
       {
         id: "alt-stage",
         src: "/images/ordononet/hero-alt.jpg",
-        alt: "Cały skład Ordononet na scenie.",
-        caption: "Ordononet",
+        alt: "Cały skład OrdoNonet na scenie.",
+        caption: "OrdoNonet",
         focus: "center 42%",
       },
       {
@@ -86,7 +86,7 @@ export const siteContent = {
       {
         id: "g05",
         src: "/images/ordononet/gallery-05.jpg",
-        alt: "Ordononet podczas występu — bas, gitara i dęte.",
+        alt: "OrdoNonet podczas występu — bas, gitara i dęte.",
         caption: "Na scenie",
         focus: "center 40%",
       },
@@ -121,8 +121,8 @@ export const siteContent = {
       {
         id: "g12",
         src: "/images/ordononet/gallery-12.jpg",
-        alt: "Skład Ordononet po występie.",
-        caption: "Skład Ordononet",
+        alt: "Skład OrdoNonet po występie.",
+        caption: "Skład OrdoNonet",
         focus: "center 45%",
       },
       {

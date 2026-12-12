@@ -16,7 +16,7 @@ async function deliver(subject: string, text: string, replyTo: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM || "Ordononet <onboarding@resend.dev>",
+        from: process.env.RESEND_FROM || "OrdoNonet <onboarding@resend.dev>",
         to: [TO],
         reply_to: replyTo,
         subject,

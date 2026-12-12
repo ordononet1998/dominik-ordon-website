@@ -22,19 +22,19 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Ordononet — combo jazzowe",
-    template: "%s · Ordononet",
+    default: "OrdoNonet — combo jazzowe",
+    template: "%s · OrdoNonet",
   },
   description:
-    "Ordononet — combo jazzowe Dominika Ordona. Dialog dętych, rytmu i wokalu. Płyta „Glass of Life” w 2027.",
+    "OrdoNonet — combo jazzowe Dominika Ordona. Dialog dętych, rytmu i wokalu. Płyta „Glass of Life” w 2027.",
   robots: {
     index: false,
     follow: false,
   },
-  applicationName: "Ordononet",
+  applicationName: "OrdoNonet",
   appleWebApp: {
     capable: true,
-    title: "Ordononet",
+    title: "OrdoNonet",
     statusBarStyle: "black-translucent",
   },
   icons: {

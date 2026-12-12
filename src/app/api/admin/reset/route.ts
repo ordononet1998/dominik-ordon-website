@@ -35,7 +35,7 @@ function same(left: string, right: string) {
 
 async function deliverCode(code: string) {
   const text = [
-    `Kod do nowego hasła panelu Ordononet: ${code}`,
+    `Kod do nowego hasła panelu OrdoNonet: ${code}`,
     "",
     "Kod działa 15 minut i tylko na urządzeniu, z którego wysłano prośbę.",
     "Jeśli to nie Ty, zignoruj tę wiadomość.",
@@ -50,9 +50,9 @@ async function deliverCode(code: string) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM || "Ordononet <onboarding@resend.dev>",
+        from: process.env.RESEND_FROM || "OrdoNonet <onboarding@resend.dev>",
         to: [RESET_TO],
-        subject: "Kod resetu hasła — Ordononet",
+        subject: "Kod resetu hasła — OrdoNonet",
         text,
       }),
     });
@@ -64,7 +64,7 @@ async function deliverCode(code: string) {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      _subject: "Kod resetu hasła — Ordononet",
+      _subject: "Kod resetu hasła — OrdoNonet",
       _captcha: "false",
       _template: "box",
       message: text,

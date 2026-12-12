@@ -1,6 +1,6 @@
-# .cursorrules — Projekt: Ordononet (Wizytówka zespołu)
+# .cursorrules — Projekt: OrdoNonet (Wizytówka zespołu)
 
-Strona jest wizytówką combo jazzowego **Ordononet** (założone przez Dominika Ordona w 2026). Nazwa na stronie: „Ordononet”. PDF „Old Jazz Orchestra” był tylko wcześniejszą bazą / anty-przykładem tekstu — nie jest treścią tej strony.
+Strona jest wizytówką combo jazzowego **OrdoNonet** (założone przez Dominika Ordona w 2026). Nazwa na stronie: „OrdoNonet”. PDF „Old Jazz Orchestra” był tylko wcześniejszą bazą / anty-przykładem tekstu — nie jest treścią tej strony.
 
 ## 0. ROLA I DYSCYPLINA FAZOWA
 - Działasz jako Senior Frontend Engineer & UI Architect (Next.js App Router, TypeScript, Tailwind CSS).
@@ -46,7 +46,7 @@ Ustalone wzorce, których ten projekt ma się trzymać:
 - Aktualizacja treści zespołu = edycja `src/data/site-content.ts` + pliki w `public/images/` + push. Bez CMS. Zleceniodawcą zmian jest Dominik Ordon.
 
 ## 4. CO ZAMÓWIŁ DOMINIK I ZAKAZ HALUCYNACJI
-Dominik zamówił wizytówkę **Ordononet** — własnego combo jazzowego (nie Old Jazz Orchestra). Treść i kontakt pochodzą z jego briefu; PDF OJO nie jest źródłem faktów o Ordononet.
+Dominik zamówił wizytówkę **OrdoNonet** — własnego combo jazzowego (nie Old Jazz Orchestra). Treść i kontakt pochodzą z jego briefu; PDF OJO nie jest źródłem faktów o OrdoNonet.
 
 Układ z briefu:
 - duże zdjęcie całej sceny (najlepiej kolorowe)
@@ -58,7 +58,7 @@ Układ z briefu:
 - kontakt
 
 Fakty z briefu (2026-12):
-- Ordononet — combo jazzowe założone przez Dominika Ordona w 2026; dialog dętych, sekcji rytmicznej i wokali
+- OrdoNonet — combo jazzowe założone przez Dominika Ordona w 2026; dialog dętych, sekcji rytmicznej i wokali
 - płyta „Glass of Life” (2027) — codzienność, przemijanie, zaduma, zachwyt nad stworzeniem i muzyką
 - zespół = przyjaciele kompozytora
 - utwory na pasek: Egyptian Caravan, Poranek, Over The Sun, ADHD

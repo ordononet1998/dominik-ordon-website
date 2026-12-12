@@ -234,7 +234,7 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
   if (locked) {
     return (
       <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center px-5">
-        <p className="text-xs tracking-[0.28em] text-muted uppercase">Ordononet</p>
+        <p className="text-xs tracking-[0.28em] text-muted uppercase">OrdoNonet</p>
         <h1 className="mt-3 font-heading text-4xl">{needsSetup ? "Ustaw hasło edycji" : "Edycja treści"}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           {needsSetup
