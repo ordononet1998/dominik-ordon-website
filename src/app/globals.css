@@ -109,7 +109,13 @@
 
 .ojo-hero-frame {
   width: 100%;
-  max-width: 90rem;
+}
+
+@media (min-width: 768px) {
+  /* Laptop: wide stage frame sized to the viewport (copy sits on the photo). */
+  .ojo-hero-frame {
+    width: min(100%, 90rem, calc((100svh - var(--header-h, 4rem) - 5.25rem) * 16 / 9));
+  }
 }
 
 .ojo-photo-in {
