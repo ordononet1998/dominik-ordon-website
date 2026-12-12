@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Play, Square } from "lucide-react";
+import { Play } from "lucide-react";
 import { useState } from "react";
 
 import type { VideoShowcase } from "@/types/content";
@@ -20,15 +20,6 @@ export function VideoPlayer({ video }: { video: VideoShowcase }) {
           allowFullScreen
           className="absolute inset-0 size-full"
         />
-        <button
-          type="button"
-          onClick={() => setPlaying(false)}
-          className="absolute top-3 right-3 z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[#07090f]/85 px-4 text-sm text-foreground backdrop-blur-sm"
-          aria-label="Zatrzymaj odtwarzanie"
-        >
-          <Square className="size-3.5 fill-current" />
-          Zatrzymaj
-        </button>
       </div>
     );
   }
