@@ -158,7 +158,6 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
                   quality={85}
                 />
               </div>
-              <figcaption className="px-3 py-2.5 text-sm leading-snug text-muted">{slot.caption}</figcaption>
             </figure>
           </article>
         ))}
