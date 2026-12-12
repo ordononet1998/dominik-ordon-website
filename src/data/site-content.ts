@@ -105,20 +105,6 @@ export const siteContent = {
         focus: "center 40%",
       },
       {
-        id: "g08",
-        src: "/images/ordononet/gallery-08.jpg",
-        alt: "Dominik Ordon z basem i Adam Winnicki z gitarą.",
-        caption: "Dominik Ordon i Adam Winnicki",
-        focus: "center 28%",
-      },
-      {
-        id: "g09",
-        src: "/images/ordononet/gallery-09.jpg",
-        alt: "Dominik Ordon i Adam Winnicki podczas koncertu.",
-        caption: "Dominik Ordon i Adam Winnicki",
-        focus: "center 28%",
-      },
-      {
         id: "g10",
         src: "/images/ordononet/gallery-10.jpg",
         alt: "Amelia Pinderak, Dominik Ordon i Adam Winnicki na scenie.",
