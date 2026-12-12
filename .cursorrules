@@ -1,6 +1,6 @@
-# .cursorrules — Projekt: Old Jazz Orchestra (Wizytówka zespołu)
+# .cursorrules — Projekt: Ordononet (Wizytówka zespołu)
 
-Strona jest wizytówką zespołu **Old Jazz Orchestra**. Dominik Ordon jest zleceniodawcą i członkiem składu (banjo, wokal), nie bohaterem strony. Nazwa na stronie: „Old Jazz Orchestra” — tak jest w biuletynie.
+Strona jest wizytówką combo jazzowego **Ordononet** (założone przez Dominika Ordona w 2026). Nazwa na stronie: „Ordononet”. PDF „Old Jazz Orchestra” był tylko wcześniejszą bazą / anty-przykładem tekstu — nie jest treścią tej strony.
 
 ## 0. ROLA I DYSCYPLINA FAZOWA
 - Działasz jako Senior Frontend Engineer & UI Architect (Next.js App Router, TypeScript, Tailwind CSS).
@@ -46,24 +46,25 @@ Ustalone wzorce, których ten projekt ma się trzymać:
 - Aktualizacja treści zespołu = edycja `src/data/site-content.ts` + pliki w `public/images/` + push. Bez CMS. Zleceniodawcą zmian jest Dominik Ordon.
 
 ## 4. CO ZAMÓWIŁ DOMINIK I ZAKAZ HALUCYNACJI
-Dominik zamówił wizytówkę zespołu Old Jazz Orchestra. Sam użył tego słowa. PDF jest treścią tej wizytówki, nie układem do skopiowania.
+Dominik zamówił wizytówkę **Ordononet** — własnego combo jazzowego (nie Old Jazz Orchestra). Treść i kontakt pochodzą z jego briefu; PDF OJO nie jest źródłem faktów o Ordononet.
 
-Jego lista, potwierdzona w rozmowie:
-- strona informacyjna, bez sklepu, prosta
-- zdjęcia, przede wszystkim z dyplomu; później pojedyncze zdjęcia z koncertów
-- opis zespołu i myśli twórczej
-- skład zespołu
-- film pokazowy około 2 min w oknie na stronie
-- Instagram, mail, telefon
-- lekkość jak strona ślubna z portfolio
-- kolory: czerń, ciemny niebieski złamany czerwienią, jak na zdjęciach z dyplomu
-- odbiór na Androidzie
+Układ z briefu:
+- duże zdjęcie całej sceny (najlepiej kolorowe)
+- poniżej ruchomy pasek tytułów utworów
+- film promo w okienku
+- opis zespołu
+- skład
+- galeria (może być przesuwna)
+- kontakt
 
-Po co to jest: dyrektor domu kultury albo organizator eventów ma najwyżej minutę, żeby zobaczyć, co zespół oferuje. Film obejrzy przez 10–15 sekund. Najpierw zdjęcie i film, potem krótki tekst.
+Fakty z briefu (2026-12):
+- Ordononet — combo jazzowe założone przez Dominika Ordona w 2026; dialog dętych, sekcji rytmicznej i wokali
+- płyta „Glass of Life” (2027) — codzienność, przemijanie, zaduma, zachwyt nad stworzeniem i muzyką
+- zespół = przyjaciele kompozytora
+- utwory na pasek: Egyptian Caravan, Poranek, Over The Sun, ADHD
+- kontakt: ordondominik@gmail.com, tel. 509 822 690, Instagram https://www.instagram.com/dominikordon
 
-PDF „Old Jazz Orchestra” wnosi fakty: „Tradycja w świeżym wydaniu”, jazz lat 20. i 30., siedmiu muzyków, baza w Trójmieście, koncerty, gale i eventy, przykładowy repertuar, kontakt (Piotr Szlempo — manager, Piotr Jankowski — lider, oldjazzorchestra@gmail.com). Dominik napisał, że biuletyn ma za dużo tekstu. Na stronę wchodzi skrót tych faktów. Cennik 9000 zł, dojazd, nocleg i rider zostają poza stroną, dopóki o nie nie poprosi.
-
-Czego jeszcze nie ma od niego: wybrane zdjęcia, plik albo link do filmu, Instagram (napisał, że profilu jeszcze nie ma). Brak = placeholder `// TODO(CLIENT_ASSET): ...`. Nic nie wymyślaj: żadnych nagród, koncertów ani telefonów spoza biuletynu i rozmowy.
+Czego jeszcze brakuje z dysku: finalne zdjęcia sceny/galerii, film promo, pełny skład. Brak = placeholder `// TODO(CLIENT_ASSET): ...`. Nic nie wymyślaj poza briefem.
 
 Paleta w CSS: tło `#07090F`, granat `#0E1729` / `#13223D`, akcent `#C82333` z umiarem, tekst `#F4F6FA`, drugi plan `#9AA6B8`. Kontrast minimum WCAG AA. Czerwieni nie dawaj jako drobnego tekstu na czerni.
 

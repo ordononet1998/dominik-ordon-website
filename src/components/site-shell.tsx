@@ -15,7 +15,7 @@ import type { SiteContent } from "@/types/content";
 
 const NAV: Record<Exclude<SectionId, "hero">, string> = {
   video: "pokaz",
-  vision: "mysl",
+  vision: "opis",
   team: "sklad",
   gallery: "zdjecia",
   contact: "kontakt",
@@ -32,10 +32,10 @@ export function SiteShell({ baseline }: { baseline: SiteContent }) {
       setOrder(editor.sectionOrder);
     };
     sync();
-    window.addEventListener("ojo-editor", sync);
+    window.addEventListener("ordononet-editor", sync);
     window.addEventListener("storage", sync);
     return () => {
-      window.removeEventListener("ojo-editor", sync);
+      window.removeEventListener("ordononet-editor", sync);
       window.removeEventListener("storage", sync);
     };
   }, [baseline]);
@@ -46,7 +46,7 @@ export function SiteShell({ baseline }: { baseline: SiteContent }) {
 
   return (
     <>
-      <SiteHeader name={content.hero.title} links={links} />
+      <SiteHeader name={content.hero.title} links={links} socials={content.contact.socials} />
       <main>
         {order.map((id) => {
           if (id === "hero") {
@@ -55,7 +55,6 @@ export function SiteShell({ baseline }: { baseline: SiteContent }) {
                 key={id}
                 hero={content.hero}
                 standards={content.vision.repertoire}
-                portraits={content.gallery.slots}
               />
             );
           }
@@ -66,7 +65,7 @@ export function SiteShell({ baseline }: { baseline: SiteContent }) {
           return <ContactSection key={id} contact={content.contact} />;
         })}
       </main>
-      <SiteFooter name={content.hero.title} city={content.contact.city} />
+      <SiteFooter name={content.hero.title} city={content.contact.city} socials={content.contact.socials} />
     </>
   );
 }

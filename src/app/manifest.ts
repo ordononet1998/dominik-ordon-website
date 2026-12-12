@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Old Jazz Orchestra",
-    short_name: "OJO",
-    description: "Wizytówka zespołu i edycja treści.",
+    name: "Ordononet",
+    short_name: "Ordononet",
+    description: "Wizytówka combo jazzowego i edycja treści.",
     start_url: "/admin",
     scope: "/",
     display: "standalone",

@@ -1,19 +1,18 @@
 "use client";
 
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 import {
   checkAdminPass,
-  clearAdminPass,
   clearEditor,
   editorFromContent,
-  loadEditor,
   hasAdminPass,
   isAdminSession,
+  loadEditor,
   moveItem,
   openAdminSession,
   saveEditor,
-  SECTION_IDS,
   SECTION_LABELS,
   setAdminPass,
   type EditorState,
@@ -22,17 +21,27 @@ import {
 import type { SiteContent } from "@/types/content";
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
+type Panel = "teksty" | "kolejnosc" | "kontakt" | "haslo";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-white/10 bg-[#07090f] px-3 py-3 text-sm text-foreground outline-none focus-visible:border-accent";
 
+const panels: { id: Panel; label: string }[] = [
+  { id: "teksty", label: "Teksty" },
+  { id: "kolejnosc", label: "Kolejność" },
+  { id: "kontakt", label: "Kontakt" },
+  { id: "haslo", label: "Hasło" },
+];
+
 function OrderList({
   title,
+  hint,
   items,
   labelFor,
   onChange,
 }: {
   title: string;
+  hint: string;
   items: string[];
   labelFor: (id: string) => string;
   onChange: (next: string[]) => void;
@@ -40,28 +49,39 @@ function OrderList({
   return (
     <fieldset className="rounded-2xl border border-white/10 p-4">
       <legend className="px-2 font-heading text-xl">{title}</legend>
+      <p className="mt-2 text-sm text-muted">{hint}</p>
       <ol className="mt-3 divide-y divide-white/10">
-        {items.map((id, index) => (
-          <li key={id} className="flex items-center justify-between gap-3 py-2">
-            <span>{labelFor(id)}</span>
-            <span className="flex gap-2">
-              <button
-                type="button"
-                className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-3 text-sm"
-                onClick={() => onChange(moveItem(items, index, -1))}
-              >
-                Wyżej
-              </button>
-              <button
-                type="button"
-                className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-3 text-sm"
-                onClick={() => onChange(moveItem(items, index, 1))}
-              >
-                Niżej
-              </button>
-            </span>
-          </li>
-        ))}
+        {items.map((id, index) => {
+          const label = labelFor(id);
+          return (
+            <li key={id} className="flex items-center justify-between gap-3 py-2">
+              <span>
+                <span className="mr-3 text-sm text-muted">{index + 1}</span>
+                {label}
+              </span>
+              <span className="flex gap-2">
+                <button
+                  type="button"
+                  aria-label={`Przesuń ${label} wyżej`}
+                  disabled={index === 0}
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 disabled:opacity-30"
+                  onClick={() => onChange(moveItem(items, index, -1))}
+                >
+                  <ChevronUp className="size-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Przesuń ${label} niżej`}
+                  disabled={index === items.length - 1}
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 disabled:opacity-30"
+                  onClick={() => onChange(moveItem(items, index, 1))}
+                >
+                  <ChevronDown className="size-4" aria-hidden />
+                </button>
+              </span>
+            </li>
+          );
+        })}
       </ol>
     </fieldset>
   );
@@ -76,6 +96,13 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
   const [state, setState] = useState<EditorState>(() => editorFromContent(baseline));
   const [install, setInstall] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
+  const [panel, setPanel] = useState<Panel>("teksty");
+  const [resetToken, setResetToken] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [nextPassword, setNextPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [changedPassword, setChangedPassword] = useState("");
 
   useEffect(() => {
     setNeedsSetup(!hasAdminPass());
@@ -118,9 +145,78 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
     setMessage("Hasło się nie zgadza.");
   }
 
+  async function sendReset() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "send" }),
+      });
+      const data = (await response.json()) as { ok?: boolean; token?: string; error?: string };
+      if (!response.ok || !data.ok || !data.token) {
+        setMessage(data.error || "Nie udało się wysłać kodu.");
+        return;
+      }
+      setResetToken(data.token);
+      setMessage("Kod jest w drodze. Sprawdź skrzynkę i wpisz go poniżej.");
+    } catch {
+      setMessage("Nie udało się wysłać kodu.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmReset(event: FormEvent) {
+    event.preventDefault();
+    if (nextPassword.trim().length < 4) {
+      setMessage("Nowe hasło musi mieć co najmniej 4 znaki.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/admin/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "check", code: resetCode, token: resetToken }),
+      });
+      const data = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok || !data.ok) {
+        setMessage(data.error || "Kod jest niepoprawny albo już minął.");
+        return;
+      }
+      await setAdminPass(nextPassword.trim());
+      openAdminSession();
+      setNeedsSetup(false);
+      setLocked(false);
+      setMessage("");
+    } catch {
+      setMessage("Nie udało się sprawdzić kodu.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changePassword(event: FormEvent) {
+    event.preventDefault();
+    if (changedPassword.trim().length < 4) {
+      setMessage("Nowe hasło musi mieć co najmniej 4 znaki.");
+      return;
+    }
+    if (!(await checkAdminPass(currentPassword))) {
+      setMessage("Obecne hasło się nie zgadza.");
+      return;
+    }
+    await setAdminPass(changedPassword.trim());
+    setCurrentPassword("");
+    setChangedPassword("");
+    setMessage("Hasło zmienione na tym urządzeniu.");
+  }
+
   function publish() {
     saveEditor(state);
-    setMessage("Zapisane na tym urządzeniu. Strona odświeży te treści.");
+    setMessage("Zapisane na tym urządzeniu. Otwórz podgląd, żeby zobaczyć zmianę.");
   }
 
   function download() {
@@ -128,7 +224,7 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "ojo-tresc.json";
+    link.download = "ordononet-tresc.json";
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -138,11 +234,11 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
   if (locked) {
     return (
       <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center px-5">
-        <p className="text-xs tracking-[0.28em] text-muted uppercase">Old Jazz Orchestra</p>
+        <p className="text-xs tracking-[0.28em] text-muted uppercase">Ordononet</p>
         <h1 className="mt-3 font-heading text-4xl">{needsSetup ? "Ustaw hasło edycji" : "Edycja treści"}</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           {needsSetup
-            ? "To hasło zostaje tylko na tym telefonie albo komputerze. Otwiera panel, w którym zmienisz teksty i kolejność kafelków."
+            ? "To hasło zostaje tylko na tym telefonie albo komputerze. Otwiera panel, w którym zmienisz teksty i kolejność."
             : "Wpisz hasło ustawione na tym urządzeniu."}
         </p>
         <form onSubmit={unlock} className="mt-6">
@@ -164,236 +260,545 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
             {needsSetup ? "Zapisz hasło i wejdź" : "Wejdź"}
           </button>
         </form>
-        {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
         {!needsSetup ? (
-          <button
-            type="button"
-            className="mt-6 text-left text-sm text-muted underline decoration-white/20 underline-offset-4"
-            onClick={() => {
-              clearAdminPass();
-              setNeedsSetup(true);
-              setMessage("Hasło skasowane. Ustaw nowe.");
-            }}
-          >
-            Zapomniałem hasła
-          </button>
+          <div className="mt-8 border-t border-white/10 pt-6">
+            <h2 className="font-heading text-2xl">Nie pamiętam hasła</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Wyślemy sześciocyfrowy kod na Gmail właściciela strony. Kod działa 15 minut i tylko na tym urządzeniu.
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm disabled:opacity-50"
+              onClick={sendReset}
+            >
+              {busy ? "Wysyłam…" : "Wyślij kod"}
+            </button>
+            {resetToken ? (
+              <form onSubmit={confirmReset} className="mt-4 space-y-3">
+                <label className="block text-sm text-muted">
+                  Kod z maila
+                  <input
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={resetCode}
+                    onChange={(event) => setResetCode(event.target.value)}
+                    className={fieldClass}
+                  />
+                </label>
+                <label className="block text-sm text-muted">
+                  Nowe hasło
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={nextPassword}
+                    onChange={(event) => setNextPassword(event.target.value)}
+                    className={fieldClass}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent text-sm font-medium text-white disabled:opacity-50"
+                >
+                  Ustaw nowe hasło
+                </button>
+              </form>
+            ) : null}
+          </div>
         ) : null}
+        {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
       </main>
     );
   }
 
-  const galleryLabels = Object.fromEntries(baseline.gallery.slots.map((slot) => [slot.id, state.captions[slot.id] || slot.caption]));
+  const galleryLabels = Object.fromEntries(
+    baseline.gallery.slots.map((slot) => [slot.id, state.captions[slot.id] || slot.caption]),
+  );
   const teamLabels = Object.fromEntries(state.members.map((member) => [member.id, member.name]));
+  const socialLabels = Object.fromEntries(baseline.contact.socials.map((item) => [item.id, item.label]));
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-5 py-8 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs tracking-[0.28em] text-muted uppercase">Aplikacja edycji</p>
-          <h1 className="mt-2 font-heading text-4xl">Treść i kafelki</h1>
+    <main className="mx-auto w-full max-w-3xl px-5 pb-16">
+      <div className="sticky top-0 z-20 -mx-5 border-b border-white/10 bg-[#07090f]/95 px-5 py-4 backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs tracking-[0.28em] text-muted uppercase">Edycja strony</p>
+            <h1 className="font-heading text-3xl">Co zmienić</h1>
+          </div>
+          <div className="flex gap-2">
+            <a
+              href="/"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-4 text-sm"
+            >
+              Podgląd
+            </a>
+            <button
+              type="submit"
+              form="editor"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
+            >
+              Zapisz
+            </button>
+          </div>
         </div>
-        <a href="/" className="inline-flex min-h-11 items-center text-sm underline decoration-white/20 underline-offset-4">
-          Zobacz stronę
-        </a>
+        <p className="mt-2 text-sm text-muted">Zmiana zostaje na tym telefonie albo komputerze. Potem otwórz podgląd.</p>
+        <div className="mt-4 flex gap-2 overflow-x-auto">
+          {panels.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={panel === item.id}
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm ${
+                panel === item.id ? "bg-white text-[#07090f]" : "border border-white/15 text-foreground"
+              }`}
+              onClick={() => {
+                setPanel(item.id);
+                setMessage("");
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        {install && !installed ? (
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
-            onClick={() => install.prompt()}
-          >
-            Zainstaluj aplikację
-          </button>
-        ) : (
-          <p className="text-sm text-muted">
-            {installed
-              ? "Aplikacja jest zainstalowana na tym urządzeniu."
-              : "Na Androidzie w Chrome wybierz menu i „Dodaj do ekranu głównego”, żeby mieć ten panel pod ręką."}
-          </p>
-        )}
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm"
-          onClick={download}
-        >
-          Pobierz plik treści
-        </button>
-      </div>
+      {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
 
       <form
-        className="mt-10 space-y-8"
+        id="editor"
+        className="mt-6 space-y-8"
         onSubmit={(event) => {
           event.preventDefault();
           publish();
         }}
       >
-        <OrderList
-          title="Kolejność sekcji"
-          items={state.sectionOrder}
-          labelFor={(id) => SECTION_LABELS[id as SectionId] ?? id}
-          onChange={(sectionOrder) => update({ sectionOrder: sectionOrder as SectionId[] })}
-        />
-        <OrderList
-          title="Kolejność zdjęć"
-          items={state.galleryOrder}
-          labelFor={(id) => galleryLabels[id] ?? id}
-          onChange={(galleryOrder) => update({ galleryOrder })}
-        />
-        <OrderList
-          title="Kolejność składu"
-          items={state.teamOrder}
-          labelFor={(id) => teamLabels[id] ?? id}
-          onChange={(teamOrder) => update({ teamOrder })}
-        />
+        {panel === "teksty" ? (
+          <>
+            <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+              <legend className="px-2 font-heading text-xl">Otwarcie</legend>
+              <label className="block text-sm text-muted">
+                Nadtytuł
+                <input
+                  className={fieldClass}
+                  value={state.hero.eyebrow}
+                  onChange={(event) => update({ hero: { ...state.hero, eyebrow: event.target.value } })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Nazwa
+                <input
+                  className={fieldClass}
+                  value={state.hero.title}
+                  onChange={(event) => update({ hero: { ...state.hero, title: event.target.value } })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Podtytuł
+                <input
+                  className={fieldClass}
+                  value={state.hero.tagline}
+                  onChange={(event) => update({ hero: { ...state.hero, tagline: event.target.value } })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Zdanie pod podtytułem
+                <textarea
+                  className={fieldClass}
+                  rows={3}
+                  value={state.hero.lead}
+                  onChange={(event) => update({ hero: { ...state.hero, lead: event.target.value } })}
+                />
+              </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-sm text-muted">
+                  Przycisk główny
+                  <input
+                    className={fieldClass}
+                    value={state.hero.primaryLabel}
+                    onChange={(event) => update({ hero: { ...state.hero, primaryLabel: event.target.value } })}
+                  />
+                </label>
+                <label className="block text-sm text-muted">
+                  Przycisk drugi
+                  <input
+                    className={fieldClass}
+                    value={state.hero.secondaryLabel}
+                    onChange={(event) => update({ hero: { ...state.hero, secondaryLabel: event.target.value } })}
+                  />
+                </label>
+              </div>
+            </fieldset>
+            <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+              <legend className="px-2 font-heading text-xl">Pokaz</legend>
+              <label className="block text-sm text-muted">
+                Nagłówek
+                <input
+                  className={fieldClass}
+                  value={state.video.title}
+                  onChange={(event) => update({ video: { ...state.video, title: event.target.value } })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Opis
+                <textarea
+                  className={fieldClass}
+                  rows={2}
+                  value={state.video.description}
+                  onChange={(event) => update({ video: { ...state.video, description: event.target.value } })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Czas
+                <input
+                  className={fieldClass}
+                  value={state.video.durationLabel}
+                  onChange={(event) => update({ video: { ...state.video, durationLabel: event.target.value } })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                YouTube ID
+                <input
+                  className={fieldClass}
+                  value={state.video.youtubeId}
+                  onChange={(event) => update({ video: { ...state.video, youtubeId: event.target.value.trim() } })}
+                  placeholder="ejKS5b7y_eY"
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Informacja, gdy filmu jeszcze nie ma
+                <input
+                  className={fieldClass}
+                  value={state.video.pendingNote}
+                  onChange={(event) => update({ video: { ...state.video, pendingNote: event.target.value } })}
+                />
+              </label>
+            </fieldset>
+            <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+              <legend className="px-2 font-heading text-xl">Opis i utwory</legend>
+              <label className="block text-sm text-muted">
+                Nagłówek
+                <input
+                  className={fieldClass}
+                  value={state.vision.heading}
+                  onChange={(event) => update({ vision: { ...state.vision, heading: event.target.value } })}
+                />
+              </label>
+              {state.vision.paragraphs.map((paragraph, index) => (
+                <label key={index} className="block text-sm text-muted">
+                  Akapit {index + 1}
+                  <textarea
+                    className={fieldClass}
+                    rows={3}
+                    value={paragraph}
+                    onChange={(event) => {
+                      const paragraphs = [...state.vision.paragraphs];
+                      paragraphs[index] = event.target.value;
+                      update({ vision: { ...state.vision, paragraphs } });
+                    }}
+                  />
+                </label>
+              ))}
+              <label className="block text-sm text-muted">
+                Rodzaje występów, jeden w wierszu
+                <textarea
+                  className={fieldClass}
+                  rows={3}
+                  value={state.vision.pillars.join("\n")}
+                  onChange={(event) =>
+                    update({
+                      vision: {
+                        ...state.vision,
+                        pillars: event.target.value
+                          .split("\n")
+                          .map((line) => line.trim())
+                          .filter(Boolean),
+                      },
+                    })
+                  }
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Utwory, jeden w wierszu
+                <textarea
+                  className={fieldClass}
+                  rows={6}
+                  value={state.vision.repertoire.join("\n")}
+                  onChange={(event) =>
+                    update({
+                      vision: {
+                        ...state.vision,
+                        repertoire: event.target.value
+                          .split("\n")
+                          .map((line) => line.trim())
+                          .filter(Boolean),
+                      },
+                    })
+                  }
+                />
+              </label>
+            </fieldset>
+            <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+              <legend className="px-2 font-heading text-xl">Skład</legend>
+              <label className="block text-sm text-muted">
+                Nagłówek sekcji
+                <input
+                  className={fieldClass}
+                  value={state.teamHeading}
+                  onChange={(event) => update({ teamHeading: event.target.value })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Notatka (np. skład w drodze)
+                <input
+                  className={fieldClass}
+                  value={state.teamPendingNote}
+                  onChange={(event) => update({ teamPendingNote: event.target.value })}
+                />
+              </label>
+              {state.members.map((member, index) => (
+                <div key={member.id} className="grid gap-3 sm:grid-cols-2">
+                  <label className="block text-sm text-muted">
+                    Imię i nazwisko
+                    <input
+                      className={fieldClass}
+                      value={member.name}
+                      onChange={(event) => {
+                        const members = [...state.members];
+                        const current = members[index];
+                        if (!current) return;
+                        members[index] = { ...current, name: event.target.value };
+                        update({ members });
+                      }}
+                    />
+                  </label>
+                  <label className="block text-sm text-muted">
+                    Instrument
+                    <input
+                      className={fieldClass}
+                      value={member.role}
+                      onChange={(event) => {
+                        const members = [...state.members];
+                        const current = members[index];
+                        if (!current) return;
+                        members[index] = { ...current, role: event.target.value };
+                        update({ members });
+                      }}
+                    />
+                  </label>
+                </div>
+              ))}
+            </fieldset>
+            <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+              <legend className="px-2 font-heading text-xl">Zdjęcia</legend>
+              <label className="block text-sm text-muted">
+                Nagłówek
+                <input
+                  className={fieldClass}
+                  value={state.galleryHeading}
+                  onChange={(event) => update({ galleryHeading: event.target.value })}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Zdanie pod nagłówkiem
+                <input
+                  className={fieldClass}
+                  value={state.galleryNote}
+                  onChange={(event) => update({ galleryNote: event.target.value })}
+                />
+              </label>
+              {baseline.gallery.slots.map((slot) => (
+                <label key={slot.id} className="block text-sm text-muted">
+                  Podpis, {slot.alt}
+                  <input
+                    className={fieldClass}
+                    value={state.captions[slot.id] ?? slot.caption}
+                    onChange={(event) =>
+                      update({ captions: { ...state.captions, [slot.id]: event.target.value } })
+                    }
+                  />
+                </label>
+              ))}
+            </fieldset>
+          </>
+        ) : null}
 
-        <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
-          <legend className="px-2 font-heading text-xl">Otwarcie</legend>
-          <label className="block text-sm text-muted">
-            Nadtytuł
-            <input className={fieldClass} value={state.hero.eyebrow} onChange={(event) => update({ hero: { ...state.hero, eyebrow: event.target.value } })} />
-          </label>
-          <label className="block text-sm text-muted">
-            Nazwa
-            <input className={fieldClass} value={state.hero.title} onChange={(event) => update({ hero: { ...state.hero, title: event.target.value } })} />
-          </label>
-          <label className="block text-sm text-muted">
-            Hasło
-            <input className={fieldClass} value={state.hero.tagline} onChange={(event) => update({ hero: { ...state.hero, tagline: event.target.value } })} />
-          </label>
-          <label className="block text-sm text-muted">
-            Zdanie pod hasłem
-            <textarea className={fieldClass} rows={3} value={state.hero.lead} onChange={(event) => update({ hero: { ...state.hero, lead: event.target.value } })} />
-          </label>
-        </fieldset>
-
-        <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
-          <legend className="px-2 font-heading text-xl">Myśl i program</legend>
-          <label className="block text-sm text-muted">
-            Nagłówek
-            <input className={fieldClass} value={state.vision.heading} onChange={(event) => update({ vision: { ...state.vision, heading: event.target.value } })} />
-          </label>
-          {state.vision.paragraphs.map((paragraph, index) => (
-            <label key={index} className="block text-sm text-muted">
-              Akapit {index + 1}
-              <textarea
-                className={fieldClass}
-                rows={3}
-                value={paragraph}
-                onChange={(event) => {
-                  const paragraphs = [...state.vision.paragraphs];
-                  paragraphs[index] = event.target.value;
-                  update({ vision: { ...state.vision, paragraphs } });
-                }}
-              />
-            </label>
-          ))}
-          <label className="block text-sm text-muted">
-            Standardy, jeden w wierszu
-            <textarea
-              className={fieldClass}
-              rows={6}
-              value={state.vision.repertoire.join("\n")}
-              onChange={(event) =>
-                update({
-                  vision: {
-                    ...state.vision,
-                    repertoire: event.target.value.split("\n").map((line) => line.trim()).filter(Boolean),
-                  },
-                })
-              }
+        {panel === "kolejnosc" ? (
+          <>
+            <OrderList
+              title="Sekcje strony"
+              hint="Strzałki zmieniają kolejność bloków na stronie."
+              items={state.sectionOrder}
+              labelFor={(id) => SECTION_LABELS[id as SectionId] ?? id}
+              onChange={(sectionOrder) => update({ sectionOrder: sectionOrder as SectionId[] })}
             />
-          </label>
-        </fieldset>
+            <OrderList
+              title="Zdjęcia"
+              hint="Kolejność kadrów w galerii i na telefonie."
+              items={state.galleryOrder}
+              labelFor={(id) => galleryLabels[id] ?? id}
+              onChange={(galleryOrder) => update({ galleryOrder })}
+            />
+            <OrderList
+              title="Skład"
+              hint="Kolejność muzyków."
+              items={state.teamOrder}
+              labelFor={(id) => teamLabels[id] ?? id}
+              onChange={(teamOrder) => update({ teamOrder })}
+            />
+          </>
+        ) : null}
 
-        <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
-          <legend className="px-2 font-heading text-xl">Skład</legend>
-          {state.members.map((member, index) => (
-            <div key={member.id} className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm text-muted">
-                Imię i nazwisko
-                <input
-                  className={fieldClass}
-                  value={member.name}
-                  onChange={(event) => {
-                    const members = [...state.members];
-                    const current = members[index];
-                    if (!current) return;
-                    members[index] = { ...current, name: event.target.value };
-                    update({ members });
-                  }}
-                />
-              </label>
-              <label className="block text-sm text-muted">
-                Instrument
-                <input
-                  className={fieldClass}
-                  value={member.role}
-                  onChange={(event) => {
-                    const members = [...state.members];
-                    const current = members[index];
-                    if (!current) return;
-                    members[index] = { ...current, role: event.target.value };
-                    update({ members });
-                  }}
-                />
-              </label>
-            </div>
-          ))}
-        </fieldset>
-
-        <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
-          <legend className="px-2 font-heading text-xl">Kontakt</legend>
-          <label className="block text-sm text-muted">
-            Wstęp
-            <input className={fieldClass} value={state.contact.intro} onChange={(event) => update({ contact: { ...state.contact, intro: event.target.value } })} />
-          </label>
-          <label className="block text-sm text-muted">
-            E-mail
-            <input className={fieldClass} value={state.contact.email} onChange={(event) => update({ contact: { ...state.contact, email: event.target.value } })} />
-          </label>
-          <label className="block text-sm text-muted">
-            Instagram
-            <input className={fieldClass} value={state.contact.instagramNote} onChange={(event) => update({ contact: { ...state.contact, instagramNote: event.target.value } })} />
-          </label>
-          {state.contact.people.map((person, index) => (
-            <label key={person.id} className="block text-sm text-muted">
-              Telefon, {person.name}
+        {panel === "kontakt" ? (
+          <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+            <legend className="px-2 font-heading text-xl">Kontakt i social media</legend>
+            <label className="block text-sm text-muted">
+              Nagłówek
               <input
                 className={fieldClass}
-                value={person.phoneDisplay}
-                onChange={(event) => {
-                  const people = [...state.contact.people];
-                  const current = people[index];
-                  if (!current) return;
-                  people[index] = { ...current, phoneDisplay: event.target.value };
-                  update({ contact: { ...state.contact, people } });
-                }}
+                value={state.contact.heading}
+                onChange={(event) => update({ contact: { ...state.contact, heading: event.target.value } })}
               />
             </label>
-          ))}
-        </fieldset>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 text-sm font-medium text-white">
-            Zapisz na tym urządzeniu
-          </button>
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-6 text-sm"
-            onClick={() => {
-              clearEditor();
-              setState(editorFromContent(baseline));
-              setMessage("Przywrócono treść z biuletynu.");
-            }}
-          >
-            Przywróć oryginał
-          </button>
-        </div>
-        {message ? <p className="text-sm text-muted">{message}</p> : null}
+            <label className="block text-sm text-muted">
+              Miasto w stopce
+              <input
+                className={fieldClass}
+                value={state.contact.city}
+                onChange={(event) => update({ contact: { ...state.contact, city: event.target.value } })}
+              />
+            </label>
+            <label className="block text-sm text-muted">
+              Wstęp
+              <input
+                className={fieldClass}
+                value={state.contact.intro}
+                onChange={(event) => update({ contact: { ...state.contact, intro: event.target.value } })}
+              />
+            </label>
+            <label className="block text-sm text-muted">
+              E-mail
+              <input
+                className={fieldClass}
+                value={state.contact.email}
+                onChange={(event) => update({ contact: { ...state.contact, email: event.target.value } })}
+              />
+            </label>
+            <label className="block text-sm text-muted">
+              Tekst, gdy profilu jeszcze nie ma
+              <input
+                className={fieldClass}
+                value={state.contact.instagramNote}
+                onChange={(event) => update({ contact: { ...state.contact, instagramNote: event.target.value } })}
+              />
+            </label>
+            {state.contact.socials.map((item) => (
+              <label key={item.id} className="block text-sm text-muted">
+                Adres {socialLabels[item.id] ?? item.id}
+                <input
+                  className={fieldClass}
+                  placeholder="https://"
+                  value={item.href}
+                  onChange={(event) => {
+                    const socials = state.contact.socials.map((entry) =>
+                      entry.id === item.id ? { ...entry, href: event.target.value } : entry,
+                    );
+                    update({ contact: { ...state.contact, socials } });
+                  }}
+                />
+              </label>
+            ))}
+            {state.contact.people.map((person, index) => (
+              <label key={person.id} className="block text-sm text-muted">
+                Telefon, {person.name}
+                <input
+                  className={fieldClass}
+                  value={person.phoneDisplay}
+                  onChange={(event) => {
+                    const people = [...state.contact.people];
+                    const current = people[index];
+                    if (!current) return;
+                    people[index] = { ...current, phoneDisplay: event.target.value };
+                    update({ contact: { ...state.contact, people } });
+                  }}
+                />
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
       </form>
-      <p className="mt-8 text-xs text-muted">Sekcje w bazie: {SECTION_IDS.join(", ")}</p>
+
+      {panel === "haslo" ? (
+        <form onSubmit={changePassword} className="mt-6 max-w-md space-y-4 rounded-2xl border border-white/10 p-4">
+          <h2 className="font-heading text-xl">Hasło tego urządzenia</h2>
+          <p className="text-sm leading-relaxed text-muted">
+            Gdy ktoś zapomni hasła na ekranie logowania, kod przyjdzie na Gmail właściciela strony.
+          </p>
+          <label className="block text-sm text-muted">
+            Obecne hasło
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              className={fieldClass}
+            />
+          </label>
+          <label className="block text-sm text-muted">
+            Nowe hasło
+            <input
+              type="password"
+              autoComplete="new-password"
+              value={changedPassword}
+              onChange={(event) => setChangedPassword(event.target.value)}
+              className={fieldClass}
+            />
+          </label>
+          <button
+            type="submit"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
+          >
+            Zmień hasło
+          </button>
+        </form>
+      ) : null}
+
+      <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm"
+          onClick={() => {
+            clearEditor();
+            setState(editorFromContent(baseline));
+            setMessage("Przywrócono treść z biuletynu.");
+          }}
+        >
+          Przywróć oryginał
+        </button>
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm"
+          onClick={download}
+        >
+          Pobierz kopię treści
+        </button>
+      </div>
+      <p className="mt-4 text-sm text-muted">
+        {installed
+          ? "Aplikacja jest zainstalowana na tym urządzeniu."
+          : install
+            ? "Możesz dodać ten panel do ekranu głównego."
+            : "Na Androidzie w Chrome: menu i „Dodaj do ekranu głównego”."}
+      </p>
+      {install && !installed ? (
+        <button
+          type="button"
+          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
+          onClick={() => install.prompt()}
+        >
+          Zainstaluj aplikację
+        </button>
+      ) : null}
     </main>
   );
 }

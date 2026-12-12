@@ -20,6 +20,7 @@ export type VideoShowcase = {
   durationLabel: string;
   description: string;
   pendingNote: string;
+  youtubeId: string;
   posterSrc: string;
   posterAlt: string;
 };
@@ -43,6 +44,7 @@ export type TeamContent = {
   id: string;
   heading: string;
   members: readonly TeamMember[];
+  pendingNote: string;
 };
 
 export type GallerySlot = {
@@ -50,6 +52,7 @@ export type GallerySlot = {
   src: string;
   alt: string;
   caption: string;
+  focus: string;
 };
 
 export type GalleryContent = {
@@ -67,6 +70,12 @@ export type ContactPerson = {
   phoneHref: string;
 };
 
+export type SocialLink = {
+  id: string;
+  label: string;
+  href: string;
+};
+
 export type ContactInfo = {
   id: string;
   heading: string;
@@ -74,6 +83,7 @@ export type ContactInfo = {
   city: string;
   email: string;
   people: readonly ContactPerson[];
+  socials: readonly SocialLink[];
   instagramNote: string;
 };
 

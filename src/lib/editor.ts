@@ -7,15 +7,15 @@ export type SectionId = (typeof SECTION_IDS)[number];
 export const SECTION_LABELS: Record<SectionId, string> = {
   hero: "Otwarcie",
   video: "Pokaz",
-  vision: "Myśl",
+  vision: "Opis",
   team: "Skład",
-  gallery: "Zdjęcia",
+  gallery: "Galeria",
   contact: "Kontakt",
 };
 
-const STORAGE_KEY = "ojo-editor-v1";
-const PASS_KEY = "ojo-admin-pass";
-const SESSION_KEY = "ojo-admin-ok";
+const STORAGE_KEY = "ordononet-editor-v1";
+const PASS_KEY = "ordononet-admin-pass";
+const SESSION_KEY = "ordononet-admin-ok";
 
 export type EditorState = {
   version: 1;
@@ -35,6 +35,7 @@ export type EditorState = {
     description: string;
     durationLabel: string;
     pendingNote: string;
+    youtubeId: string;
   };
   vision: {
     heading: string;
@@ -43,6 +44,7 @@ export type EditorState = {
     repertoire: string[];
   };
   teamHeading: string;
+  teamPendingNote: string;
   members: { id: string; name: string; role: string }[];
   galleryHeading: string;
   galleryNote: string;
@@ -51,7 +53,9 @@ export type EditorState = {
     heading: string;
     intro: string;
     email: string;
+    city: string;
     instagramNote: string;
+    socials: { id: string; href: string }[];
     people: { id: string; name: string; role: string; phoneDisplay: string }[];
   };
 };
@@ -82,6 +86,7 @@ export function editorFromContent(content: SiteContent): EditorState {
       description: content.video.description,
       durationLabel: content.video.durationLabel,
       pendingNote: content.video.pendingNote,
+      youtubeId: content.video.youtubeId,
     },
     vision: {
       heading: content.vision.heading,
@@ -90,6 +95,7 @@ export function editorFromContent(content: SiteContent): EditorState {
       repertoire: [...content.vision.repertoire],
     },
     teamHeading: content.team.heading,
+    teamPendingNote: content.team.pendingNote,
     members: content.team.members.map((member) => ({
       id: member.id,
       name: member.name,
@@ -102,7 +108,9 @@ export function editorFromContent(content: SiteContent): EditorState {
       heading: content.contact.heading,
       intro: content.contact.intro,
       email: content.contact.email,
+      city: content.contact.city,
       instagramNote: content.contact.instagramNote,
+      socials: content.contact.socials.map((item) => ({ id: item.id, href: item.href })),
       people: content.contact.people.map((person) => ({
         id: person.id,
         name: person.name,
@@ -155,6 +163,7 @@ export function applyEditor(base: SiteContent, state: EditorState): SiteContent 
       description: state.video.description,
       durationLabel: state.video.durationLabel,
       pendingNote: state.video.pendingNote,
+      youtubeId: state.video.youtubeId,
     },
     vision: {
       ...base.vision,
@@ -166,6 +175,7 @@ export function applyEditor(base: SiteContent, state: EditorState): SiteContent 
     team: {
       ...base.team,
       heading: state.teamHeading,
+      pendingNote: state.teamPendingNote,
       members: orderBy(
         state.members.map((member) => ({ ...member })),
         state.teamOrder,
@@ -185,7 +195,12 @@ export function applyEditor(base: SiteContent, state: EditorState): SiteContent 
       heading: state.contact.heading,
       intro: state.contact.intro,
       email: state.contact.email,
+      city: state.contact.city,
       instagramNote: state.contact.instagramNote,
+      socials: base.contact.socials.map((item) => ({
+        ...item,
+        href: state.contact.socials.find((entry) => entry.id === item.id)?.href ?? item.href,
+      })),
       people,
     },
   };
@@ -214,12 +229,17 @@ export function normalizeEditor(base: SiteContent, raw: Partial<EditorState> | n
       pillars: raw.vision?.pillars?.length ? raw.vision.pillars : fresh.vision.pillars,
       repertoire: raw.vision?.repertoire?.length ? raw.vision.repertoire : fresh.vision.repertoire,
     },
+    teamPendingNote: raw.teamPendingNote ?? fresh.teamPendingNote,
     members: raw.members?.length ? raw.members : fresh.members,
     captions: { ...fresh.captions, ...raw.captions },
     contact: {
       ...fresh.contact,
       ...raw.contact,
       people: raw.contact?.people?.length ? raw.contact.people : fresh.contact.people,
+      socials: fresh.contact.socials.map((item) => ({
+        id: item.id,
+        href: raw.contact?.socials?.find((entry) => entry.id === item.id)?.href ?? item.href,
+      })),
     },
   };
 }
@@ -237,12 +257,12 @@ export function loadEditor(base: SiteContent): EditorState {
 
 export function saveEditor(state: EditorState) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  window.dispatchEvent(new Event("ojo-editor"));
+  window.dispatchEvent(new Event("ordononet-editor"));
 }
 
 export function clearEditor() {
   window.localStorage.removeItem(STORAGE_KEY);
-  window.dispatchEvent(new Event("ojo-editor"));
+  window.dispatchEvent(new Event("ordononet-editor"));
 }
 
 export async function hashPass(value: string) {

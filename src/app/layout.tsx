@@ -22,19 +22,19 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "Old Jazz Orchestra — wizytówka koncertowa",
-    template: "%s · Old Jazz Orchestra",
+    default: "Ordononet — combo jazzowe",
+    template: "%s · Ordononet",
   },
   description:
-    "Old Jazz Orchestra gra energetyczny jazz lat 20. i 30. Wizytówka koncertowa zespołu z Trójmiasta.",
+    "Ordononet — combo jazzowe Dominika Ordona. Dialog dętych, rytmu i wokalu. Płyta „Glass of Life” w 2027.",
   robots: {
     index: false,
     follow: false,
   },
-  applicationName: "Old Jazz Orchestra",
+  applicationName: "Ordononet",
   appleWebApp: {
     capable: true,
-    title: "Old Jazz Orchestra",
+    title: "Ordononet",
     statusBarStyle: "black-translucent",
   },
   icons: {

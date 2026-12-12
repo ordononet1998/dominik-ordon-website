@@ -3,16 +3,26 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { SocialLinks } from "@/components/social-links";
 import { container } from "@/lib/layout";
 import { scrollToSection } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
+import type { SocialLink } from "@/types/content";
 
 type NavLink = {
   id: string;
   label: string;
 };
 
-export function SiteHeader({ name, links }: { name: string; links: NavLink[] }) {
+export function SiteHeader({
+  name,
+  links,
+  socials,
+}: {
+  name: string;
+  links: NavLink[];
+  socials: readonly SocialLink[];
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -76,13 +86,14 @@ export function SiteHeader({ name, links }: { name: string; links: NavLink[] }) 
             </a>
           ))}
         </nav>
+        <SocialLinks links={socials} className="ml-auto hidden xl:flex" />
         <a
           href="#kontakt"
           onClick={(event) => {
             event.preventDefault();
             go("kontakt");
           }}
-          className="ml-auto hidden min-h-11 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-medium text-white sm:inline-flex"
+          className="hidden min-h-11 shrink-0 items-center rounded-full bg-accent px-4 text-sm font-medium text-white sm:inline-flex xl:ml-2"
         >
           Kontakt
         </a>
@@ -107,11 +118,12 @@ export function SiteHeader({ name, links }: { name: string; links: NavLink[] }) 
                 event.preventDefault();
                 go(link.id);
               }}
-              className="flex min-h-12 items-center border-b border-white/10 text-lg text-foreground last:border-b-0"
+              className="flex min-h-12 items-center border-b border-white/10 text-lg text-foreground"
             >
               {link.label}
             </a>
           ))}
+          <SocialLinks links={socials} className="py-3" />
         </nav>
       ) : null}
     </header>
