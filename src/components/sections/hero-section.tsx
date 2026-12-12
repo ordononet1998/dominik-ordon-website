@@ -18,16 +18,16 @@ export function HeroSection({
       aria-labelledby="hero-heading"
       className="flex h-[calc(100svh-var(--header-h,4rem))] flex-col"
     >
-      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 py-3 sm:gap-4 sm:py-4 lg:gap-6 lg:px-8 lg:py-6">
-        {/* Mobile: inset 4:3. Laptop+: wide stage photo. */}
-        <div className="ojo-hero-frame mx-auto w-[86%] max-w-md shrink-0 sm:w-[90%] sm:max-w-xl lg:w-full lg:max-w-6xl">
-          <div className="relative aspect-[4/3] max-h-[44svh] overflow-hidden rounded-2xl border border-white/10 sm:max-h-[48svh] sm:rounded-3xl lg:aspect-video lg:max-h-[58svh]">
+      <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 px-0 py-3 sm:py-4 md:gap-6 md:px-8 md:py-6">
+        {/* Phone: inset 4:3. From md (laptop) up: wide stage photo. */}
+        <div className="ojo-hero-frame mx-auto w-[86%] max-w-md shrink-0 md:w-full md:max-w-6xl">
+          <div className="relative aspect-[4/3] max-h-[44svh] overflow-hidden rounded-2xl border border-white/10 md:aspect-video md:max-h-[58svh] md:rounded-3xl">
             <Image
               src={hero.imageSrc}
               alt={hero.imageAlt}
               fill
               priority
-              sizes="(min-width: 1024px) 72rem, (min-width: 640px) 36rem, 86vw"
+              sizes="(min-width: 768px) 72rem, 86vw"
               className="object-cover object-center"
               quality={90}
             />
@@ -35,7 +35,7 @@ export function HeroSection({
         </div>
 
         <div
-          className="ojo-rise mx-auto w-[86%] max-w-md shrink-0 sm:w-[90%] sm:max-w-xl lg:w-full lg:max-w-6xl"
+          className="ojo-rise mx-auto w-[86%] max-w-md shrink-0 md:w-full md:max-w-6xl"
           style={{ animationDelay: "0.12s" }}
         >
           <p className="text-[0.65rem] font-medium tracking-[0.28em] text-muted uppercase sm:text-xs">

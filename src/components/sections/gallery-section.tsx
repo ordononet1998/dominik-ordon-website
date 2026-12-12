@@ -3,50 +3,93 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-import type { GalleryContent } from "@/types/content";
+import type { GalleryContent, GallerySlot } from "@/types/content";
 import { container, sectionY } from "@/lib/layout";
 
-export function GallerySection({ gallery }: { gallery: GalleryContent }) {
-  const scroller = useRef<HTMLUListElement>(null);
-  const paused = useRef(false);
+function stepSize(element: HTMLElement) {
+  const first = element.querySelector<HTMLElement>("[data-gallery-card]");
+  if (!first) return 300;
+  const styles = window.getComputedStyle(element);
+  const gap = Number.parseFloat(styles.columnGap || styles.gap || "0") || 0;
+  return first.getBoundingClientRect().width + gap;
+}
 
-  function stepWidth(element: HTMLUListElement) {
-    const first = element.querySelector("li");
-    if (!first) return 288;
-    const style = window.getComputedStyle(element);
-    const gap = Number.parseFloat(style.columnGap || style.gap || "0") || 0;
-    return first.getBoundingClientRect().width + gap;
+export function GallerySection({ gallery }: { gallery: GalleryContent }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const paused = useRef(false);
+  const jumping = useRef(false);
+  const count = gallery.slots.length;
+  const loop: { slot: GallerySlot; key: string }[] = [
+    ...gallery.slots.map((slot) => ({ slot, key: `a-${slot.id}` })),
+    ...gallery.slots.map((slot) => ({ slot, key: `b-${slot.id}` })),
+    ...gallery.slots.map((slot) => ({ slot, key: `c-${slot.id}` })),
+  ];
+
+  function go(direction: -1 | 1) {
+    const element = scroller.current;
+    if (!element || count < 2) return;
+    element.scrollBy({ left: direction * stepSize(element), behavior: "smooth" });
   }
 
-  function scrollBy(direction: -1 | 1) {
+  function normalizeLoop() {
     const element = scroller.current;
-    if (!element) return;
-    const amount = stepWidth(element);
-    const max = element.scrollWidth - element.clientWidth;
-    const next = element.scrollLeft + direction * amount;
-
-    if (direction > 0 && next >= max - 4) {
-      element.scrollTo({ left: 0, behavior: "smooth" });
+    if (!element || count < 2 || jumping.current) return;
+    const step = stepSize(element);
+    if (step <= 0) return;
+    const index = Math.round(element.scrollLeft / step);
+    if (index < count) {
+      jumping.current = true;
+      element.scrollTo({ left: (index + count) * step, behavior: "auto" });
+      window.requestAnimationFrame(() => {
+        jumping.current = false;
+      });
       return;
     }
-    if (direction < 0 && next <= 4) {
-      element.scrollTo({ left: max, behavior: "smooth" });
-      return;
+    if (index >= count * 2) {
+      jumping.current = true;
+      element.scrollTo({ left: (index - count) * step, behavior: "auto" });
+      window.requestAnimationFrame(() => {
+        jumping.current = false;
+      });
     }
-    element.scrollBy({ left: direction * amount, behavior: "smooth" });
   }
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || gallery.slots.length < 2) return;
+    const element = scroller.current;
+    if (!element || count < 2) return;
 
+    const placeMiddle = () => {
+      element.scrollTo({ left: count * stepSize(element), behavior: "auto" });
+    };
+    placeMiddle();
+    window.requestAnimationFrame(placeMiddle);
+
+    const onScrollEnd = () => normalizeLoop();
+    element.addEventListener("scrollend", onScrollEnd);
+
+    let fallback: number | undefined;
+    const onScroll = () => {
+      window.clearTimeout(fallback);
+      fallback = window.setTimeout(normalizeLoop, 140);
+    };
+    element.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      element.removeEventListener("scrollend", onScrollEnd);
+      element.removeEventListener("scroll", onScroll);
+      window.clearTimeout(fallback);
+    };
+  }, [count]);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || count < 2) return;
     const timer = window.setInterval(() => {
       if (paused.current) return;
-      scrollBy(1);
+      go(1);
     }, 4200);
-
     return () => window.clearInterval(timer);
-  }, [gallery.slots.length]);
+  }, [count]);
 
   function pauseBriefly() {
     paused.current = true;
@@ -70,7 +113,7 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
               type="button"
               onClick={() => {
                 pauseBriefly();
-                scrollBy(-1);
+                go(-1);
               }}
               className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 text-foreground"
               aria-label="Poprzednie zdjęcia"
@@ -81,7 +124,7 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
               type="button"
               onClick={() => {
                 pauseBriefly();
-                scrollBy(1);
+                go(1);
               }}
               className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 text-foreground"
               aria-label="Następne zdjęcia"
@@ -90,34 +133,35 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
             </button>
           </div>
         </div>
+      </div>
 
-        <ul
-          ref={scroller}
-          onPointerDown={pauseBriefly}
-          className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mt-8 sm:gap-4 [&::-webkit-scrollbar]:hidden"
-        >
-          {gallery.slots.map((slot) => (
-            <li
-              key={slot.id}
-              className="w-[min(78vw,18rem)] shrink-0 snap-start sm:w-72"
-            >
-              <figure className="ojo-zoom overflow-hidden rounded-2xl border border-white/10 bg-navy">
-                <div className="relative aspect-[3/4]">
-                  <Image
-                    src={slot.src}
-                    alt={slot.alt}
-                    fill
-                    sizes="(min-width: 640px) 288px, 78vw"
-                    className="object-cover"
-                    style={{ objectPosition: slot.focus }}
-                    quality={85}
-                  />
-                </div>
-                <figcaption className="px-3 py-2.5 text-sm leading-snug text-muted">{slot.caption}</figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
+      <div
+        ref={scroller}
+        onPointerDown={pauseBriefly}
+        className="mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-[calc(50%-min(35vw,9rem))] pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mt-8 sm:gap-4 sm:px-[calc(50%-9rem)] [&::-webkit-scrollbar]:hidden"
+      >
+        {loop.map(({ slot, key }) => (
+          <article
+            key={key}
+            data-gallery-card
+            className="w-[min(70vw,18rem)] shrink-0 snap-center sm:w-72"
+          >
+            <figure className="ojo-zoom overflow-hidden rounded-2xl border border-white/10 bg-navy">
+              <div className="relative aspect-[3/4]">
+                <Image
+                  src={slot.src}
+                  alt={slot.alt}
+                  fill
+                  sizes="(min-width: 640px) 288px, 70vw"
+                  className="object-cover"
+                  style={{ objectPosition: slot.focus }}
+                  quality={85}
+                />
+              </div>
+              <figcaption className="px-3 py-2.5 text-sm leading-snug text-muted">{slot.caption}</figcaption>
+            </figure>
+          </article>
+        ))}
       </div>
     </section>
   );
