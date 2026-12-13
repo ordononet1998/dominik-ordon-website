@@ -14,7 +14,15 @@ function stepSize(element: HTMLElement) {
   return first.getBoundingClientRect().width + gap;
 }
 
-export function GallerySection({ gallery }: { gallery: GalleryContent }) {
+export function GallerySection({
+  gallery,
+  prevLabel,
+  nextLabel,
+}: {
+  gallery: GalleryContent;
+  prevLabel: string;
+  nextLabel: string;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
   const jumping = useRef(false);
@@ -116,7 +124,7 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
                 go(-1);
               }}
               className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 text-foreground"
-              aria-label="Poprzednie zdjęcia"
+              aria-label={prevLabel}
             >
               ‹
             </button>
@@ -127,7 +135,7 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
                 go(1);
               }}
               className="inline-flex size-11 items-center justify-center rounded-full border border-white/15 text-foreground"
-              aria-label="Następne zdjęcia"
+              aria-label={nextLabel}
             >
               ›
             </button>
@@ -152,10 +160,10 @@ export function GallerySection({ gallery }: { gallery: GalleryContent }) {
                   src={slot.src}
                   alt={slot.alt}
                   fill
-                  sizes="(min-width: 640px) 288px, 70vw"
+                  sizes="(min-width: 640px) 360px, 80vw"
                   className="object-cover"
                   style={{ objectPosition: slot.focus }}
-                  quality={85}
+                  quality={90}
                 />
               </div>
             </figure>

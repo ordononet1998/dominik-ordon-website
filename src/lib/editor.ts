@@ -1,17 +1,12 @@
+import { uiCopy } from "@/data/ui-copy";
 import type { ContactPerson, SiteContent } from "@/types/content";
 
 export const SECTION_IDS = ["hero", "video", "vision", "team", "gallery", "contact"] as const;
 
 export type SectionId = (typeof SECTION_IDS)[number];
 
-export const SECTION_LABELS: Record<SectionId, string> = {
-  hero: "Otwarcie",
-  video: "Pokaz",
-  vision: "Opis",
-  team: "Skład",
-  gallery: "Galeria",
-  contact: "Kontakt",
-};
+/** Polish labels for the admin studio (always PL). */
+export const SECTION_LABELS: Record<SectionId, string> = uiCopy.pl.sectionLabels;
 
 const STORAGE_KEY = "ordononet-editor-v1";
 const PASS_KEY = "ordononet-admin-pass";
@@ -139,11 +134,61 @@ function cleanOrder(order: string[] | undefined, allowed: readonly string[], fal
   return known;
 }
 
-export function applyEditor(base: SiteContent, state: EditorState): SiteContent {
-  const people: ContactPerson[] = state.contact.people.map((person) => ({
-    ...person,
-    phoneHref: toTel(person.phoneDisplay),
+export type ApplyEditorOptions = {
+  /** When false, keep locale copy from `base` and only merge structure + technical fields. */
+  applyCopy?: boolean;
+};
+
+export function applyEditor(
+  base: SiteContent,
+  state: EditorState,
+  options: ApplyEditorOptions = {},
+): SiteContent {
+  const applyCopy = options.applyCopy !== false;
+
+  const people: ContactPerson[] = state.contact.people.map((person) => {
+    const fromBase = base.contact.people.find((entry) => entry.id === person.id);
+    return {
+      id: person.id,
+      name: applyCopy ? person.name : (fromBase?.name ?? person.name),
+      role: applyCopy ? person.role : (fromBase?.role ?? person.role),
+      phoneDisplay: person.phoneDisplay,
+      phoneHref: toTel(person.phoneDisplay),
+    };
+  });
+
+  const socials = base.contact.socials.map((item) => ({
+    ...item,
+    href: state.contact.socials.find((entry) => entry.id === item.id)?.href ?? item.href,
   }));
+
+  if (!applyCopy) {
+    return {
+      ...base,
+      video: {
+        ...base.video,
+        youtubeId: state.video.youtubeId,
+      },
+      team: {
+        ...base.team,
+        members: orderBy(
+          base.team.members.map((member) => ({ ...member })),
+          state.teamOrder,
+        ),
+      },
+      gallery: {
+        ...base.gallery,
+        slots: orderBy(base.gallery.slots, state.galleryOrder),
+      },
+      contact: {
+        ...base.contact,
+        email: state.contact.email,
+        city: state.contact.city,
+        socials,
+        people,
+      },
+    };
+  }
 
   return {
     ...base,
@@ -197,10 +242,7 @@ export function applyEditor(base: SiteContent, state: EditorState): SiteContent 
       email: state.contact.email,
       city: state.contact.city,
       instagramNote: state.contact.instagramNote,
-      socials: base.contact.socials.map((item) => ({
-        ...item,
-        href: state.contact.socials.find((entry) => entry.id === item.id)?.href ?? item.href,
-      })),
+      socials,
       people,
     },
   };

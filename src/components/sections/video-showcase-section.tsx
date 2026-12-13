@@ -3,7 +3,13 @@ import { VideoPlayer } from "@/components/sections/video-player";
 import type { VideoShowcase } from "@/types/content";
 import { container, sectionRaised } from "@/lib/layout";
 
-export function VideoShowcaseSection({ video }: { video: VideoShowcase }) {
+export function VideoShowcaseSection({
+  video,
+  playPrefix,
+}: {
+  video: VideoShowcase;
+  playPrefix: string;
+}) {
   return (
     <section id={video.id} aria-labelledby="video-heading" className={sectionRaised}>
       <div className={container}>
@@ -13,7 +19,7 @@ export function VideoShowcaseSection({ video }: { video: VideoShowcase }) {
           </h2>
           <p className="mt-3 max-w-xl text-muted">{video.description}</p>
           <div className="mx-auto mt-4 w-full max-w-4xl sm:mt-8">
-            <VideoPlayer video={video} />
+            <VideoPlayer video={video} playPrefix={playPrefix} />
           </div>
         </Reveal>
       </div>

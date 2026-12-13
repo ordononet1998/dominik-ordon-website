@@ -1,6 +1,6 @@
 import { SiteShell } from "@/components/site-shell";
-import { getSiteContent } from "@/lib/content";
+import { getAllSiteContent } from "@/lib/content";
 
 export default function Home() {
-  return <SiteShell baseline={getSiteContent()} />;
+  return <SiteShell contentByLocale={getAllSiteContent()} />;
 }

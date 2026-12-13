@@ -54,7 +54,15 @@ function publicHref(href: string) {
   return "";
 }
 
-export function SocialLinks({ links, className }: { links: readonly SocialLink[]; className?: string }) {
+export function SocialLinks({
+  links,
+  className,
+  comingSoonLabel = "w przygotowaniu",
+}: {
+  links: readonly SocialLink[];
+  className?: string;
+  comingSoonLabel?: string;
+}) {
   return (
     <ul className={cn("flex items-center gap-2", className)}>
       {links.map((link) => {
@@ -65,9 +73,11 @@ export function SocialLinks({ links, className }: { links: readonly SocialLink[]
         if (!href) {
           return (
             <li key={link.id}>
-              <span className={cn(iconClass, "text-muted")} title={`${link.label} — w przygotowaniu`}>
+              <span className={cn(iconClass, "text-muted")} title={`${link.label} — ${comingSoonLabel}`}>
                 <Mark />
-                <span className="sr-only">{link.label}, w przygotowaniu</span>
+                <span className="sr-only">
+                  {link.label}, {comingSoonLabel}
+                </span>
               </span>
             </li>
           );

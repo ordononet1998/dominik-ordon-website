@@ -1,9 +1,17 @@
+import { uiCopy } from "@/data/ui-copy";
+import { isLocale } from "@/lib/locale";
+import { DEFAULT_LOCALE, type Locale } from "@/types/locale";
+
 const TO = process.env.CONTACT_TO || "ordondominik@gmail.com";
 
 let lastSentAt = 0;
 
 function clip(value: unknown, max: number) {
   return String(value ?? "").trim().slice(0, max);
+}
+
+function resolveLocale(value: unknown): Locale {
+  return isLocale(value) ? value : DEFAULT_LOCALE;
 }
 
 async function deliver(subject: string, text: string, replyTo: string) {
@@ -46,27 +54,32 @@ export async function POST(request: Request) {
     email?: unknown;
     phone?: unknown;
     message?: unknown;
+    locale?: unknown;
   } | null;
-  if (!body) return Response.json({ ok: false, error: "Nie udało się odczytać wiadomości." }, { status: 400 });
+
+  const locale = resolveLocale(body?.locale);
+  const errors = uiCopy[locale].apiErrors;
+
+  if (!body) return Response.json({ ok: false, error: errors.badPayload }, { status: 400 });
 
   const name = clip(body.name, 80);
   const email = clip(body.email, 120);
   const phone = clip(body.phone, 40);
   const message = clip(body.message, 2000);
   if (name.length < 2 || message.length < 8 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return Response.json({ ok: false, error: "Uzupełnij imię, poprawny e-mail i wiadomość." }, { status: 400 });
+    return Response.json({ ok: false, error: errors.validation }, { status: 400 });
   }
 
   const now = Date.now();
   if (now - lastSentAt < 20_000) {
-    return Response.json({ ok: false, error: "Odczekaj chwilę przed kolejną wiadomością." }, { status: 429 });
+    return Response.json({ ok: false, error: errors.rateLimit }, { status: 429 });
   }
 
   const text = [`Od: ${name}`, `E-mail: ${email}`, phone ? `Telefon: ${phone}` : "", "", message]
     .filter((line) => line !== "")
     .join("\n");
   const sent = await deliver(`Zapytanie ze strony — ${name}`, text, email);
-  if (!sent) return Response.json({ ok: false, error: "Nie udało się wysłać wiadomości." }, { status: 502 });
+  if (!sent) return Response.json({ ok: false, error: errors.delivery }, { status: 502 });
   lastSentAt = now;
   return Response.json({ ok: true });
 }

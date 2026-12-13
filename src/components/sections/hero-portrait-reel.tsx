@@ -64,6 +64,7 @@ export function HeroPortraitReel({ photos }: { photos: readonly GallerySlot[] })
               sizes="100vw"
               className="object-cover"
               style={{ objectPosition: photo.focus }}
+              quality={90}
             />
             <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#07090f] via-[#07090f]/55 to-transparent px-5 pt-12 pb-4 text-sm text-foreground">
               {photo.caption}

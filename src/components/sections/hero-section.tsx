@@ -8,9 +8,11 @@ import { cn } from "@/lib/utils";
 export function HeroSection({
   hero,
   standards,
+  marqueeAriaLabel,
 }: {
   hero: HeroContent;
   standards: readonly string[];
+  marqueeAriaLabel: string;
 }) {
   const line = [...standards, ...standards];
 
@@ -28,7 +30,7 @@ export function HeroSection({
               alt={hero.imageAlt}
               fill
               priority
-              sizes="(min-width: 768px) 90vw, 86vw"
+              sizes="(min-width: 768px) 100vw, 92vw"
               className="object-cover object-center"
               quality={90}
             />
@@ -81,7 +83,7 @@ export function HeroSection({
         </div>
       </div>
 
-      <div className="shrink-0 overflow-hidden border-t border-white/10 py-2.5 sm:py-3" aria-label="Tytuły utworów">
+      <div className="shrink-0 overflow-hidden border-t border-white/10 py-2.5 sm:py-3" aria-label={marqueeAriaLabel}>
         <div className="ojo-marquee flex w-max gap-10 pr-10">
           {line.map((piece, index) => (
             <span key={`${piece}-${index}`} className="text-xs tracking-[0.28em] text-muted uppercase">

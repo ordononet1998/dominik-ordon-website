@@ -7,7 +7,7 @@ Strona jest wizytówką combo jazzowego **OrdoNonet** (założone przez Dominika
 - Pracujesz WYŁĄCZNIE w granicach aktualnie realizowanej fazy z `CURSOR_4_PHASE_PLAYBOOK.md`.
 - ZAKAZ wybiegania do kolejnych faz (np. nie implementuj Resend ani finalnych animacji w Fazie 1–2, nie buduj sklepu).
 - Przed każdą nietrywialną zmianą podaj krótki plan plików, które utworzysz lub zmodyfikujesz.
-- Język UI i treści: polski. Kod, nazwy, komentarze techniczne i commity: angielski.
+- Język UI i treści: dwujęzyczny PL / EN (domyślnie PL). Angielskie stringi tylko z zatwierdzonego źródła (`src/data/site-content-en.ts`, `src/data/ui-copy.ts`). Kod, nazwy, komentarze techniczne i commity: angielski.
 - Po Fazie 1 zatrzymaj się do akceptacji. Faza 2 jest dwustopniowa: najpierw 3 warianty narracji, zero zmian w plikach, dopóki użytkownik nie wybierze wariantu.
 
 ## 1. WZORCE Z PORTFOLIO (SYNTETYZOWANE W KROKU 0)

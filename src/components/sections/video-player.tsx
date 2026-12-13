@@ -6,7 +6,13 @@ import { useState } from "react";
 
 import type { VideoShowcase } from "@/types/content";
 
-export function VideoPlayer({ video }: { video: VideoShowcase }) {
+export function VideoPlayer({
+  video,
+  playPrefix,
+}: {
+  video: VideoShowcase;
+  playPrefix: string;
+}) {
   const [playing, setPlaying] = useState(false);
   const youtubeId = video.youtubeId.trim();
 
@@ -32,6 +38,7 @@ export function VideoPlayer({ video }: { video: VideoShowcase }) {
         fill
         sizes="(min-width: 1024px) 896px, 100vw"
         className="object-cover object-center"
+        quality={90}
       />
       <div className="absolute inset-0 bg-[#07090f]/45" />
       <div className="relative flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
@@ -40,7 +47,7 @@ export function VideoPlayer({ video }: { video: VideoShowcase }) {
             type="button"
             onClick={() => setPlaying(true)}
             className="ojo-play inline-flex size-16 items-center justify-center rounded-full bg-accent text-white"
-            aria-label={`Odtwórz: ${video.title}`}
+            aria-label={`${playPrefix}: ${video.title}`}
           >
             <Play className="ml-1 size-7 fill-current" />
           </button>
