@@ -29,7 +29,32 @@ export type UiCopy = {
     submit: string;
     sending: string;
     success: string;
+    successTitle: string;
+    successBody: string;
+    successNote: string;
+    sendAnother: string;
     deliveryFallback: string;
+  };
+  mail: {
+    band: {
+      subject: string;
+      eyebrow: string;
+      heading: string;
+      intro: string;
+      labelName: string;
+      labelEmail: string;
+      labelPhone: string;
+      labelMessage: string;
+    };
+    thankYou: {
+      subject: string;
+      eyebrow: string;
+      heading: string;
+      body1: string;
+      body2: string;
+      cta: string;
+      signoff: string;
+    };
   };
   apiErrors: {
     badPayload: string;
@@ -75,7 +100,32 @@ export const uiCopy: Record<Locale, UiCopy> = {
       submit: "Wyślij",
       sending: "Wysyłam…",
       success: "Wiadomość wysłana. Odezwiemy się na podany adres.",
+      successTitle: "Dziękujemy",
+      successBody: "Twoja wiadomość trafiła do OrdoNonet. Odpowiemy na podany adres e-mail.",
+      successNote: "Na skrzynkę wysłaliśmy też krótkie potwierdzenie.",
+      sendAnother: "Napisz kolejną wiadomość",
       deliveryFallback: "Nie udało się wysłać wiadomości.",
+    },
+    mail: {
+      band: {
+        subject: "Zapytanie ze strony — {name}",
+        eyebrow: "Nowa wiadomość",
+        heading: "Ktoś napisał przez stronę OrdoNonet",
+        intro: "Poniżej treść formularza kontaktowego. Możesz odpisać bezpośrednio na adres nadawcy.",
+        labelName: "Imię",
+        labelEmail: "E-mail",
+        labelPhone: "Telefon",
+        labelMessage: "Wiadomość",
+      },
+      thankYou: {
+        subject: "Dziękujemy za wiadomość — OrdoNonet",
+        eyebrow: "Potwierdzenie",
+        heading: "Dziękujemy, {name}",
+        body1: "Otrzymaliśmy Twoją wiadomość i wrócimy z odpowiedzią tak szybko, jak to możliwe.",
+        body2: "Jeśli sprawa dotyczy bookingu lub współpracy, podaj w kolejnej wiadomości termin i miejsce — przyspieszy to ustalenia.",
+        cta: "Wróć na stronę",
+        signoff: "Do usłyszenia,",
+      },
     },
     apiErrors: {
       badPayload: "Nie udało się odczytać wiadomości.",
@@ -119,7 +169,32 @@ export const uiCopy: Record<Locale, UiCopy> = {
       submit: "Send",
       sending: "Sending…",
       success: "Message sent. We’ll get back to you at the email address provided.",
+      successTitle: "Thank you",
+      successBody: "Your message has reached OrdoNonet. We’ll reply to the email address you provided.",
+      successNote: "We’ve also sent a short confirmation to your inbox.",
+      sendAnother: "Send another message",
       deliveryFallback: "Failed to send the message. Please try again or email us directly.",
+    },
+    mail: {
+      band: {
+        subject: "Website enquiry — {name}",
+        eyebrow: "New message",
+        heading: "Someone wrote via the OrdoNonet website",
+        intro: "Here is the contact form submission. You can reply directly to the sender’s address.",
+        labelName: "Name",
+        labelEmail: "Email",
+        labelPhone: "Phone",
+        labelMessage: "Message",
+      },
+      thankYou: {
+        subject: "Thank you for your message — OrdoNonet",
+        eyebrow: "Confirmation",
+        heading: "Thank you, {name}",
+        body1: "We’ve received your message and will get back to you as soon as we can.",
+        body2: "If this is about booking or a collaboration, feel free to include dates and venue details in a follow-up — it helps us move faster.",
+        cta: "Back to the site",
+        signoff: "Speak soon,",
+      },
     },
     apiErrors: {
       badPayload: "Could not read the message.",

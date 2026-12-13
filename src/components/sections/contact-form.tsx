@@ -51,6 +51,29 @@ export function ContactForm({
     }
   }
 
+  if (status === "sent") {
+    return (
+      <div
+        className="relative flex h-full flex-col justify-center overflow-hidden rounded-3xl border border-white/10 bg-[#0c1424] px-5 py-8 sm:px-7 sm:py-10"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-accent" aria-hidden />
+        <p className="text-xs tracking-[0.22em] text-accent uppercase">OrdoNonet</p>
+        <h3 className="mt-3 font-heading text-3xl sm:text-4xl">{copy.successTitle}</h3>
+        <p className="mt-4 max-w-md text-base leading-relaxed text-muted">{copy.successBody}</p>
+        <p className="mt-3 max-w-md text-sm text-muted/80">{copy.successNote}</p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-8 inline-flex min-h-11 items-center justify-center self-start rounded-full border border-white/15 px-6 text-sm font-medium text-foreground"
+        >
+          {copy.sendAnother}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <form
       onSubmit={submit}
@@ -89,7 +112,6 @@ export function ContactForm({
       >
         {status === "sending" ? copy.sending : copy.submit}
       </button>
-      {status === "sent" ? <p className="mt-4 text-sm text-foreground">{copy.success}</p> : null}
       {status === "error" ? <p className="mt-4 text-sm text-foreground">{error}</p> : null}
     </form>
   );
