@@ -14,12 +14,17 @@ export function LanguageToggle({
   ariaLabel: string;
   className?: string;
 }) {
+  const next: Locale = locale === "pl" ? "en" : "pl";
+
   return (
-    <div
-      role="group"
+    <button
+      type="button"
       aria-label={ariaLabel}
+      aria-pressed={locale === "en"}
+      title={ariaLabel}
+      onClick={() => onChange(next)}
       className={cn(
-        "relative inline-grid h-11 shrink-0 grid-cols-2 items-center rounded-full border border-white/15 bg-[#0c1424]/80 p-1",
+        "relative inline-grid h-11 min-w-[5.5rem] shrink-0 cursor-pointer grid-cols-2 items-center rounded-full border border-white/15 bg-[#0c1424]/80 p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         className,
       )}
     >
@@ -33,20 +38,18 @@ export function LanguageToggle({
       {(["pl", "en"] as const).map((code) => {
         const active = locale === code;
         return (
-          <button
+          <span
             key={code}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(code)}
+            aria-hidden
             className={cn(
-              "relative z-10 inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-2.5 text-xs font-medium tracking-[0.14em] uppercase transition-colors",
-              active ? "text-white" : "text-muted hover:text-foreground",
+              "relative z-10 inline-flex min-h-9 min-w-9 items-center justify-center rounded-full px-2.5 text-xs font-medium tracking-[0.14em] uppercase transition-colors duration-300",
+              active ? "text-white" : "text-muted",
             )}
           >
             {code}
-          </button>
+          </span>
         );
       })}
-    </div>
+    </button>
   );
 }
