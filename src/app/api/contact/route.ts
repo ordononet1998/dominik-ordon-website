@@ -4,7 +4,8 @@ import { isLocale } from "@/lib/locale";
 import { DEFAULT_LOCALE, type Locale } from "@/types/locale";
 
 const TO = process.env.CONTACT_TO || "ordondominik@gmail.com";
-const FROM = process.env.RESEND_FROM || "OrdoNonet <onboarding@resend.dev>";
+const FROM = process.env.RESEND_FROM || "OrdoNonet <kontakt@ordononet.pl>";
+const DEFAULT_SITE_URL = "https://www.ordononet.pl";
 
 let lastSentAt = 0;
 
@@ -16,15 +17,27 @@ function resolveLocale(value: unknown): Locale {
   return isLocale(value) ? value : DEFAULT_LOCALE;
 }
 
+function resolveSiteUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelHost) {
+    return vercelHost.startsWith("http") ? vercelHost.replace(/\/$/, "") : `https://${vercelHost}`;
+  }
+  return DEFAULT_SITE_URL;
+}
+
+type SendResult = { ok: boolean; detail?: string };
+
 async function sendResend(input: {
   to: string;
   subject: string;
   html: string;
   text: string;
   replyTo?: string;
-}) {
+}): Promise<SendResult> {
   const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) return false;
+  if (!resendKey) return { ok: false, detail: "missing_api_key" };
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -41,7 +54,17 @@ async function sendResend(input: {
       text: input.text,
     }),
   });
-  return response.ok;
+
+  if (response.ok) return { ok: true };
+
+  let detail = `http_${response.status}`;
+  try {
+    const payload = (await response.json()) as { message?: string; name?: string };
+    detail = payload.message || payload.name || detail;
+  } catch {
+    // ignore parse errors
+  }
+  return { ok: false, detail };
 }
 
 async function sendFormSubmitFallback(subject: string, text: string, replyTo: string) {
@@ -86,27 +109,23 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: errors.rateLimit }, { status: 429 });
   }
 
-  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (vercelHost
-      ? vercelHost.startsWith("http")
-        ? vercelHost
-        : `https://${vercelHost}`
-      : "https://dominik-ordon-website-opal.vercel.app");
-
+  const siteUrl = resolveSiteUrl();
   const band = buildBandEmail({ locale, name, email, phone, message });
   const thanks = buildThankYouEmail({ locale, name, siteUrl });
 
   let bandOk = false;
+  let detail: string | undefined;
+
   if (process.env.RESEND_API_KEY) {
-    bandOk = await sendResend({
+    const bandResult = await sendResend({
       to: TO,
       subject: band.subject,
       html: band.html,
       text: band.text,
       replyTo: email,
     });
+    bandOk = bandResult.ok;
+    detail = bandResult.detail;
     // Best-effort confirmation to the sender; booking mail must not fail because of this.
     if (bandOk) {
       await sendResend({
@@ -118,9 +137,22 @@ export async function POST(request: Request) {
     }
   } else {
     bandOk = await sendFormSubmitFallback(band.subject, band.text, email);
+    if (!bandOk) detail = "fallback_failed";
+    else detail = "missing_api_key_used_fallback";
   }
 
-  if (!bandOk) return Response.json({ ok: false, error: errors.delivery }, { status: 502 });
+  if (!bandOk) {
+    return Response.json(
+      {
+        ok: false,
+        error: errors.delivery,
+        // Safe, non-secret hint for debugging Vercel/Resend misconfig.
+        detail,
+      },
+      { status: 502 },
+    );
+  }
+
   lastSentAt = now;
   return Response.json({ ok: true });
 }
