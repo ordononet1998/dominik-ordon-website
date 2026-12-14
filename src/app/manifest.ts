@@ -4,8 +4,9 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "OrdoNonet",
     short_name: "OrdoNonet",
-    description: "Wizytówka combo jazzowego i edycja treści.",
-    start_url: "/admin",
+    description:
+      "OrdoNonet — combo jazzowe Dominika Ordona. Dialog dętych, rytmu i wokalu.",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#07090f",
