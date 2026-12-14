@@ -6,7 +6,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   checkAdminPass,
   clearEditor,
-  DEFAULT_ADMIN_PASS,
   ensureDefaultAdminPass,
   editorFromContent,
   isAdminSession,
@@ -241,8 +240,7 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
         <p className="text-xs tracking-[0.28em] text-muted uppercase">OrdoNonet</p>
         <h1 className="mt-3 font-heading text-4xl">Edycja treści</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          Hasło wstępne: <span className="text-foreground">{DEFAULT_ADMIN_PASS}</span>. Zmiana w zakładce Hasło —
-          zostaje tylko na tym telefonie albo komputerze.
+          Panel tylko dla osób z hasłem. Hasło zostaje na tym urządzeniu — możesz je zmienić po wejściu.
         </p>
         <form onSubmit={unlock} className="mt-6">
           <label htmlFor="admin-pass" className="text-sm text-muted">
