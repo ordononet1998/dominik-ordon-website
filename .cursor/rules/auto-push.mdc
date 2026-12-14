@@ -1,0 +1,14 @@
+---
+description: After an approved commit for this site, push to origin immediately
+alwaysApply: true
+---
+
+# Deploy: commit then push
+
+When the user asks to commit, deploy, wypchnąć, or ship site changes:
+
+1. Commit as usual (only when they asked for a commit / deploy).
+2. Immediately `git push origin HEAD` in the same turn — do not ask a second time whether to push.
+3. Report the commit hash and that Vercel production will pick it up.
+
+Still never force-push `main`/`master` unless they explicitly request it.
