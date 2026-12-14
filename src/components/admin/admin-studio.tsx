@@ -6,8 +6,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   checkAdminPass,
   clearEditor,
+  DEFAULT_ADMIN_PASS,
+  ensureDefaultAdminPass,
   editorFromContent,
-  hasAdminPass,
   isAdminSession,
   loadEditor,
   moveItem,
@@ -90,10 +91,10 @@ function OrderList({
 export function AdminStudio({ baseline }: { baseline: SiteContent }) {
   const [ready, setReady] = useState(false);
   const [locked, setLocked] = useState(true);
-  const [needsSetup, setNeedsSetup] = useState(false);
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [state, setState] = useState<EditorState>(() => editorFromContent(baseline));
+  const [savedJson, setSavedJson] = useState(() => JSON.stringify(editorFromContent(baseline)));
   const [install, setInstall] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
   const [panel, setPanel] = useState<Panel>("teksty");
@@ -104,18 +105,29 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [changedPassword, setChangedPassword] = useState("");
 
+  const dirty = JSON.stringify(state) !== savedJson;
+
   useEffect(() => {
-    setNeedsSetup(!hasAdminPass());
-    setLocked(!isAdminSession());
-    setReady(true);
-    setInstalled(window.matchMedia("(display-mode: standalone)").matches);
-    setState(loadEditor(baseline));
+    let cancelled = false;
+    (async () => {
+      await ensureDefaultAdminPass();
+      if (cancelled) return;
+      setLocked(!isAdminSession());
+      const loaded = loadEditor(baseline);
+      setState(loaded);
+      setSavedJson(JSON.stringify(loaded));
+      setInstalled(window.matchMedia("(display-mode: standalone)").matches);
+      setReady(true);
+    })();
     const onPrompt = (event: Event) => {
       event.preventDefault();
       setInstall(event as InstallPrompt);
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+    };
   }, [baseline]);
 
   function update(patch: Partial<EditorState>) {
@@ -126,14 +138,6 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
     event.preventDefault();
     if (password.trim().length < 4) {
       setMessage("Hasło musi mieć co najmniej 4 znaki.");
-      return;
-    }
-    if (needsSetup) {
-      await setAdminPass(password.trim());
-      openAdminSession();
-      setNeedsSetup(false);
-      setLocked(false);
-      setMessage("");
       return;
     }
     if (await checkAdminPass(password.trim())) {
@@ -188,7 +192,6 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
       }
       await setAdminPass(nextPassword.trim());
       openAdminSession();
-      setNeedsSetup(false);
       setLocked(false);
       setMessage("");
     } catch {
@@ -216,7 +219,8 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
 
   function publish() {
     saveEditor(state);
-    setMessage("Zapisane na tym urządzeniu. Otwórz podgląd, żeby zobaczyć zmianę.");
+    setSavedJson(JSON.stringify(state));
+    setMessage("Zapisane. Odśwież podgląd strony — dopiero po Zapisz treść się zmienia.");
   }
 
   function download() {
@@ -235,11 +239,10 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
     return (
       <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center px-5">
         <p className="text-xs tracking-[0.28em] text-muted uppercase">OrdoNonet</p>
-        <h1 className="mt-3 font-heading text-4xl">{needsSetup ? "Ustaw hasło edycji" : "Edycja treści"}</h1>
+        <h1 className="mt-3 font-heading text-4xl">Edycja treści</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          {needsSetup
-            ? "To hasło zostaje tylko na tym telefonie albo komputerze. Otwiera panel, w którym zmienisz teksty i kolejność."
-            : "Wpisz hasło ustawione na tym urządzeniu."}
+          Hasło wstępne: <span className="text-foreground">{DEFAULT_ADMIN_PASS}</span>. Zmiana w zakładce Hasło —
+          zostaje tylko na tym telefonie albo komputerze.
         </p>
         <form onSubmit={unlock} className="mt-6">
           <label htmlFor="admin-pass" className="text-sm text-muted">
@@ -251,62 +254,60 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className={fieldClass}
-            autoComplete={needsSetup ? "new-password" : "current-password"}
+            autoComplete="current-password"
           />
           <button
             type="submit"
             className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent text-sm font-medium text-white"
           >
-            {needsSetup ? "Zapisz hasło i wejdź" : "Wejdź"}
+            Wejdź
           </button>
         </form>
-        {!needsSetup ? (
-          <div className="mt-8 border-t border-white/10 pt-6">
-            <h2 className="font-heading text-2xl">Nie pamiętam hasła</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              Wyślemy sześciocyfrowy kod na Gmail właściciela strony. Kod działa 15 minut i tylko na tym urządzeniu.
-            </p>
-            <button
-              type="button"
-              disabled={busy}
-              className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm disabled:opacity-50"
-              onClick={sendReset}
-            >
-              {busy ? "Wysyłam…" : "Wyślij kod"}
-            </button>
-            {resetToken ? (
-              <form onSubmit={confirmReset} className="mt-4 space-y-3">
-                <label className="block text-sm text-muted">
-                  Kod z maila
-                  <input
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    value={resetCode}
-                    onChange={(event) => setResetCode(event.target.value)}
-                    className={fieldClass}
-                  />
-                </label>
-                <label className="block text-sm text-muted">
-                  Nowe hasło
-                  <input
-                    type="password"
-                    autoComplete="new-password"
-                    value={nextPassword}
-                    onChange={(event) => setNextPassword(event.target.value)}
-                    className={fieldClass}
-                  />
-                </label>
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent text-sm font-medium text-white disabled:opacity-50"
-                >
-                  Ustaw nowe hasło
-                </button>
-              </form>
-            ) : null}
-          </div>
-        ) : null}
+        <div className="mt-8 border-t border-white/10 pt-6">
+          <h2 className="font-heading text-2xl">Nie pamiętam hasła</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Wyślemy sześciocyfrowy kod na Gmail właściciela strony. Kod działa 15 minut i tylko na tym urządzeniu.
+          </p>
+          <button
+            type="button"
+            disabled={busy}
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm disabled:opacity-50"
+            onClick={sendReset}
+          >
+            {busy ? "Wysyłam…" : "Wyślij kod"}
+          </button>
+          {resetToken ? (
+            <form onSubmit={confirmReset} className="mt-4 space-y-3">
+              <label className="block text-sm text-muted">
+                Kod z maila
+                <input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={resetCode}
+                  onChange={(event) => setResetCode(event.target.value)}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block text-sm text-muted">
+                Nowe hasło
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  value={nextPassword}
+                  onChange={(event) => setNextPassword(event.target.value)}
+                  className={fieldClass}
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={busy}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent text-sm font-medium text-white disabled:opacity-50"
+              >
+                Ustaw nowe hasło
+              </button>
+            </form>
+          ) : null}
+        </div>
         {message ? <p className="mt-4 text-sm text-muted">{message}</p> : null}
       </main>
     );
@@ -336,13 +337,18 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
             <button
               type="submit"
               form="editor"
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
+              disabled={!dirty}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white disabled:opacity-40"
             >
-              Zapisz
+              {dirty ? "Zapisz zmiany" : "Zapisane"}
             </button>
           </div>
         </div>
-        <p className="mt-2 text-sm text-muted">Zmiana zostaje na tym telefonie albo komputerze. Potem otwórz podgląd.</p>
+        <p className="mt-2 text-sm text-muted">
+          {dirty
+            ? "Masz niezapisane zmiany — bez Zapisz strona ich nie pokaże."
+            : "Zapisane na tym urządzeniu. Otwórz Podgląd, żeby zobaczyć efekt."}
+        </p>
         <div className="mt-4 flex gap-2 overflow-x-auto">
           {panels.map((item) => (
             <button
@@ -769,8 +775,10 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
           className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-sm"
           onClick={() => {
             clearEditor();
-            setState(editorFromContent(baseline));
-            setMessage("Przywrócono treść z biuletynu.");
+            const fresh = editorFromContent(baseline);
+            setState(fresh);
+            setSavedJson(JSON.stringify(fresh));
+            setMessage("Przywrócono oryginalną treść ze strony (zapisane).");
           }}
         >
           Przywróć oryginał

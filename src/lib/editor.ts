@@ -12,6 +12,9 @@ const STORAGE_KEY = "ordononet-editor-v1";
 const PASS_KEY = "ordononet-admin-pass";
 const SESSION_KEY = "ordononet-admin-ok";
 
+/** Initial device password until changed in the Hasło panel. */
+export const DEFAULT_ADMIN_PASS = "Żabianka#1";
+
 export type EditorState = {
   version: 1;
   sectionOrder: SectionId[];
@@ -315,6 +318,13 @@ export async function hashPass(value: string) {
 
 export function hasAdminPass() {
   return Boolean(window.localStorage.getItem(PASS_KEY));
+}
+
+/** Seed the shared starter password once per browser when none exists yet. */
+export async function ensureDefaultAdminPass() {
+  if (hasAdminPass()) return false;
+  await setAdminPass(DEFAULT_ADMIN_PASS);
+  return true;
 }
 
 export async function setAdminPass(value: string) {
