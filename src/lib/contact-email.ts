@@ -7,6 +7,7 @@ const INK = "#141820";
 const MUTED = "#5B6575";
 const LINE = "#E6E9EF";
 const PAPER = "#F7F8FB";
+const HERO_SRC = "https://www.ordononet.pl/images/ordononet/hero.jpg";
 
 export function escapeHtml(value: string) {
   return value
@@ -31,7 +32,12 @@ function shell(title: string, inner: string) {
       <td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid ${LINE};">
           <tr>
-            <td style="background:${NAVY};padding:22px 28px;">
+            <td style="padding:0;line-height:0;font-size:0;background:${NAVY};">
+              <img src="${HERO_SRC}" width="560" alt="OrdoNonet na scenie" style="display:block;width:100%;height:auto;border:0;" />
+            </td>
+          </tr>
+          <tr>
+            <td style="background:${NAVY};padding:18px 28px 20px;">
               <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:#9AA6B8;">Jazz Combo</p>
               <p style="margin:8px 0 0;font-size:28px;line-height:1.1;color:#F4F6FA;">OrdoNonet</p>
             </td>
