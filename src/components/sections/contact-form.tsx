@@ -22,7 +22,8 @@ export function ContactForm({
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    if (String(data.get("company") ?? "").trim()) return;
+    // Bot honeypot — must stay empty. Name is intentionally non-autocomplete.
+    if (String(data.get("website_hp") ?? "").trim()) return;
     setStatus("sending");
     setError("");
     try {
@@ -81,16 +82,25 @@ export function ContactForm({
     >
       <h3 className="font-heading text-3xl">{copy.heading}</h3>
       <p className="mt-2 text-sm text-muted">{copy.subtitle}</p>
-      <div className="absolute -left-[9999px]" aria-hidden>
-        <label>
-          {copy.honeypot}
-          <input name="company" tabIndex={-1} autoComplete="off" />
-        </label>
+      <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+        <input
+          name="website_hp"
+          type="text"
+          tabIndex={-1}
+          autoComplete="new-password"
+          defaultValue=""
+        />
       </div>
       <div className="mt-6 grid gap-4 text-left sm:grid-cols-2">
         <label className="block text-sm text-muted">
           {copy.name}
-          <input name="name" required autoComplete="name" className={fieldClass} />
+          <input
+            name="name"
+            required
+            minLength={2}
+            autoComplete="name"
+            className={fieldClass}
+          />
         </label>
         <label className="block text-sm text-muted">
           {copy.email}
@@ -102,7 +112,7 @@ export function ContactForm({
         </label>
         <label className="block text-sm text-muted sm:col-span-2">
           {copy.message}
-          <textarea name="message" required rows={5} className={fieldClass} />
+          <textarea name="message" required minLength={8} rows={5} className={fieldClass} />
         </label>
       </div>
       <button
@@ -112,7 +122,14 @@ export function ContactForm({
       >
         {status === "sending" ? copy.sending : copy.submit}
       </button>
-      {status === "error" ? <p className="mt-4 text-sm text-foreground">{error}</p> : null}
+      {status === "error" ? (
+        <p
+          className="mt-4 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-foreground"
+          role="alert"
+        >
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

@@ -115,8 +115,9 @@ export async function POST(request: Request) {
 
   let bandOk = false;
   let detail: string | undefined;
+  const hasResendKey = Boolean(process.env.RESEND_API_KEY?.trim());
 
-  if (process.env.RESEND_API_KEY) {
+  if (hasResendKey) {
     const bandResult = await sendResend({
       to: TO,
       subject: band.subject,
@@ -126,19 +127,41 @@ export async function POST(request: Request) {
     });
     bandOk = bandResult.ok;
     detail = bandResult.detail;
+
+    if (!bandResult.ok) {
+      console.error("[contact] band email failed", {
+        to: TO,
+        from: FROM,
+        detail: bandResult.detail,
+      });
+    }
+
     // Best-effort confirmation to the sender; booking mail must not fail because of this.
     if (bandOk) {
-      await sendResend({
+      const thanksResult = await sendResend({
         to: email,
         subject: thanks.subject,
         html: thanks.html,
         text: thanks.text,
       });
+      if (!thanksResult.ok) {
+        console.error("[contact] thank-you email failed", {
+          detail: thanksResult.detail,
+        });
+      }
     }
   } else {
+    console.warn(
+      "[contact] RESEND_API_KEY missing — using formsubmit.co fallback (no branded thank-you email)",
+      { to: TO, from: FROM, vercelEnv: process.env.VERCEL_ENV ?? "unknown" },
+    );
     bandOk = await sendFormSubmitFallback(band.subject, band.text, email);
-    if (!bandOk) detail = "fallback_failed";
-    else detail = "missing_api_key_used_fallback";
+    if (!bandOk) {
+      detail = "fallback_failed";
+      console.error("[contact] formsubmit fallback failed", { to: TO });
+    } else {
+      detail = "missing_api_key_used_fallback";
+    }
   }
 
   if (!bandOk) {
