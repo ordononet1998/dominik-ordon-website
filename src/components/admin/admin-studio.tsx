@@ -7,7 +7,6 @@ import {
   buildEmailSignatureHtml,
   buildEmailSignaturePlainText,
   copyEmailSignatureToClipboard,
-  EMAIL_SIGNATURE_IMAGE_LOCAL,
   EMAIL_SIGNATURE_IMAGE_PRODUCTION,
   resolveSignatureContact,
 } from "@/lib/email-signature";
@@ -118,17 +117,10 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
 
   const dirty = JSON.stringify(state) !== savedJson;
   const signatureContact = resolveSignatureContact(state.contact);
-  const signaturePreviewSplitHtml = buildEmailSignatureHtml({
+  const signaturePreviewHtml = buildEmailSignatureHtml({
     locale: signatureLocale,
     contact: signatureContact,
-    imageSrc: EMAIL_SIGNATURE_IMAGE_LOCAL,
-    layout: "split",
-  });
-  const signaturePreviewStackHtml = buildEmailSignatureHtml({
-    locale: signatureLocale,
-    contact: signatureContact,
-    imageSrc: EMAIL_SIGNATURE_IMAGE_LOCAL,
-    layout: "stack",
+    imageSrc: EMAIL_SIGNATURE_IMAGE_PRODUCTION,
   });
 
   useEffect(() => {
@@ -796,14 +788,9 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
 
           <div className="rounded-2xl border border-white/10 bg-white p-5 sm:p-6">
             <p className="mb-4 font-sans text-sm text-[#475569]">Pozdrawiam,</p>
-            {/* Laptop: photo | text. Phone: photo on top (no horizontal scroll). */}
             <div
-              className="hidden overflow-x-hidden text-[#141820] sm:block"
-              dangerouslySetInnerHTML={{ __html: signaturePreviewSplitHtml }}
-            />
-            <div
-              className="overflow-x-hidden text-[#141820] sm:hidden"
-              dangerouslySetInnerHTML={{ __html: signaturePreviewStackHtml }}
+              className="overflow-x-hidden text-[#141820]"
+              dangerouslySetInnerHTML={{ __html: signaturePreviewHtml }}
             />
           </div>
 
@@ -813,12 +800,10 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
               onClick={async () => {
                 try {
-                  // Gmail signature is set on a computer — always copy the laptop (split) layout.
                   const html = buildEmailSignatureHtml({
                     locale: signatureLocale,
                     contact: signatureContact,
                     imageSrc: EMAIL_SIGNATURE_IMAGE_PRODUCTION,
-                    layout: "split",
                   });
                   const plain = buildEmailSignaturePlainText({
                     locale: signatureLocale,
