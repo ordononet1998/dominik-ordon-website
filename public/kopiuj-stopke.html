@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kopiuj stopkę OrdoNonet → Gmail</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #07090f;
+        color: #f4f6fa;
+        padding: 24px 16px 48px;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: normal;
+        font-size: 28px;
+        margin: 0 0 8px;
+      }
+      p.hint {
+        color: #9aa6b8;
+        line-height: 1.5;
+        max-width: 40rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0;
+      }
+      button {
+        min-height: 44px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 999px;
+        background: #c82333;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      #status {
+        min-height: 1.4em;
+        color: #f4f6fa;
+        font-size: 14px;
+      }
+      .paper {
+        margin-top: 16px;
+        background: #fff;
+        color: #141820;
+        border-radius: 16px;
+        padding: 20px;
+        max-width: 640px;
+      }
+      .paper .greet {
+        margin: 0 0 14px;
+        color: #475569;
+        font-size: 14px;
+      }
+      ol {
+        color: #9aa6b8;
+        line-height: 1.55;
+        max-width: 40rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Kopiuj stopkę do Gmaila</h1>
+    <p class="hint">
+      Kliknij czerwony przycisk poniżej, potem w Gmailu w polu podpisu wciśnij
+      <strong>Ctrl + V</strong>. Nie kopiuj surowego kodu z czatu — Gmail potrzebuje
+      gotowego kafelka.
+    </p>
+
+    <div class="actions">
+      <button type="button" id="copy-pl">Kopiuj wersję PL</button>
+      <button type="button" class="secondary" id="copy-en">Kopiuj wersję EN</button>
+    </div>
+    <p id="status" role="status"></p>
+
+    <div class="paper">
+      <p class="greet">Pozdrawiam,</p>
+      <div id="sig-pl">
+        <table
+          role="presentation"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="
+            max-width: 560px;
+            width: auto;
+            border-collapse: collapse;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #c82333;
+          "
+        >
+          <tr>
+            <td style="padding: 12px 14px">
+              <table
+                role="presentation"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="border-collapse: collapse"
+              >
+                <tr>
+                  <td
+                    width="252"
+                    valign="middle"
+                    style="
+                      width: 252px;
+                      padding: 0 16px 0 0;
+                      vertical-align: middle;
+                      line-height: 0;
+                      font-size: 0;
+                    "
+                  >
+                    <a href="https://www.ordononet.pl" style="text-decoration: none">
+                      <img
+                        src="/images/ordononet/email-signature.jpg"
+                        data-gmail-src="https://www.ordononet.pl/images/ordononet/email-signature.jpg"
+                        width="240"
+                        height="135"
+                        alt="OrdoNonet — zdjęcie zespołu na scenie (combo jazzowe)"
+                        style="
+                          display: block;
+                          border: 0;
+                          border-radius: 8px;
+                          width: 240px;
+                          height: auto;
+                        "
+                      />
+                    </a>
+                  </td>
+                  <td
+                    valign="middle"
+                    style="
+                      vertical-align: middle;
+                      font-family: Arial, Helvetica, sans-serif;
+                      white-space: nowrap;
+                    "
+                  >
+                    <p
+                      style="
+                        margin: 0;
+                        font-family: Arial, Helvetica, sans-serif;
+                        font-size: 10px;
+                        letter-spacing: 0.18em;
+                        text-transform: uppercase;
+                        color: #64748b;
+                        line-height: 1.25;
+                      "
+                    >
+                      JAZZ COMBO
+                    </p>
+                    <p
+                      style="
+                        margin: 3px 0 0;
+                        font-family: Georgia, 'Times New Roman', serif;
+                        font-size: 20px;
+                        line-height: 1.15;
+                        color: #0e1729;
+                      "
+                    >
+                      OrdoNonet
+                    </p>
+                    <p
+                      style="
+                        margin: 6px 0 0;
+                        font-family: Arial, Helvetica, sans-serif;
+                        font-size: 13px;
+                        line-height: 1.35;
+                        color: #475569;
+                      "
+                    >
+                      Dominik Ordon&nbsp;·&nbsp;<a
+                        href="tel:+48509822690"
+                        style="color: #141820; text-decoration: none"
+                        >+48 509 822 690</a
+                      >
+                    </p>
+                    <table
+                      role="presentation"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                      style="margin: 8px 0 0; border-collapse: collapse"
+                    >
+                      <tr>
+                        <td style="background: #c82333; border-radius: 999px">
+                          <a
+                            href="https://www.ordononet.pl"
+                            style="
+                              display: inline-block;
+                              padding: 7px 12px;
+                              font-family: Arial, Helvetica, sans-serif;
+                              font-size: 12px;
+                              line-height: 1.25;
+                              color: #ffffff;
+                              text-decoration: none;
+                            "
+                            >Zobacz stronę i film promo →</a
+                          >
+                        </td>
+                      </tr>
+                    </table>
+                    <p
+                      style="
+                        margin: 8px 0 0;
+                        font-family: Arial, Helvetica, sans-serif;
+                        font-size: 12px;
+                        line-height: 1.35;
+                      "
+                    >
+                      <a
+                        href="https://www.ordononet.pl"
+                        style="color: #0e1729; text-decoration: none"
+                        >ordononet.pl</a
+                      ><span style="color: #94a3b8">&nbsp;·&nbsp;</span
+                      ><a
+                        href="https://www.instagram.com/dominikordon"
+                        style="color: #0e1729; text-decoration: none"
+                        >Instagram</a
+                      >
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div id="sig-en" hidden>
+        <table
+          role="presentation"
+          cellpadding="0"
+          cellspacing="0"
+          border="0"
+          style="
+            max-width: 560px;
+            width: auto;
+            border-collapse: collapse;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid #c82333;
+          "
+        >
+          <tr>
+            <td style="padding: 12px 14px">
+              <table
+                role="presentation"
+                cellpadding="0"
+                cellspacing="0"
+                border="0"
+                style="border-collapse: collapse"
+              >
+                <tr>
+                  <td
+                    width="252"
+                    valign="middle"
+                    style="
+                      width: 252px;
+                      padding: 0 16px 0 0;
+                      vertical-align: middle;
+                      line-height: 0;
+                      font-size: 0;
+                    "
+                  >
+                    <a href="https://www.ordononet.pl" style="text-decoration: none">
+                      <img
+                        src="/images/ordononet/email-signature.jpg"
+                        data-gmail-src="https://www.ordononet.pl/images/ordononet/email-signature.jpg"
+                        width="240"
+                        height="135"
+                        alt="OrdoNonet — band photo on stage (jazz combo)"
+                        style="
+                          display: block;
+                          border: 0;
+                          border-radius: 8px;
+                          width: 240px;
+                          height: auto;
+                        "
+                      />
+                    </a>
+                  </td>
+                  <td
+                    valign="middle"
+                    style="
+                      vertical-align: middle;
+                      font-family: Arial, Helvetica, sans-serif;
+                      white-space: nowrap;
+                    "
+                  >
+                    <p
+                      style="
+                        margin: 0;
+                        font-family: Arial, Helvetica, sans-serif;
+                        font-size: 10px;
+                        letter-spacing: 0.18em;
+                        text-transform: uppercase;
+                        color: #64748b;
+                        line-height: 1.25;
+                      "
+                    >
+                      JAZZ COMBO
+                    </p>
+                    <p
+                      style="
+                        margin: 3px 0 0;
+                        font-family: Georgia, 'Times New Roman', serif;
+                        font-size: 20px;
+                        line-height: 1.15;
+                        color: #0e1729;
+                      "
+                    >
+                      OrdoNonet
+                    </p>
+                    <p
+                      style="
+                        margin: 6px 0 0;
+                        font-family: Arial, Helvetica, sans-serif;
+                        font-size: 13px;
+                        line-height: 1.35;
+                        color: #475569;
+                      "
+                    >
+                      Dominik Ordon&nbsp;·&nbsp;<a
+                        href="tel:+48509822690"
+                        style="color: #141820; text-decoration: none"
+                        >+48 509 822 690</a
+                      >
+                    </p>
+                    <table
+                      role="presentation"
+                      cellpadding="0"
+                      cellspacing="0"
+                      border="0"
+                      style="margin: 8px 0 0; border-collapse: collapse"
+                    >
+                      <tr>
+                        <td style="background: #c82333; border-radius: 999px">
+                          <a
+                            href="https://www.ordononet.pl"
+                            style="
+                              display: inline-block;
+                              padding: 7px 12px;
+                              font-family: Arial, Helvetica, sans-serif;
+                              font-size: 12px;
+                              line-height: 1.25;
+                              color: #ffffff;
+                              text-decoration: none;
+                            "
+                            >Watch promo &amp; visit website →</a
+                          >
+                        </td>
+                      </tr>
+                    </table>
+                    <p
+                      style="
+                        margin: 8px 0 0;
+                        font-family: Arial, Helvetica, sans-serif;
+                        font-size: 12px;
+                        line-height: 1.35;
+                      "
+                    >
+                      <a
+                        href="https://www.ordononet.pl"
+                        style="color: #0e1729; text-decoration: none"
+                        >ordononet.pl</a
+                      ><span style="color: #94a3b8">&nbsp;·&nbsp;</span
+                      ><a
+                        href="https://www.instagram.com/dominikordon"
+                        style="color: #0e1729; text-decoration: none"
+                        >Instagram</a
+                      >
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <ol>
+      <li>Kliknij „Kopiuj wersję PL” (lub EN).</li>
+      <li>
+        W Gmailu: Ustawienia → Zobacz wszystkie ustawienia → Ogólne → Podpis → kliknij w
+        puste pole „OrdoNonet PL”.
+      </li>
+      <li>Ctrl + V, potem na dole strony „Zapisz zmiany”.</li>
+    </ol>
+
+    <script>
+      async function copySignature(id, label) {
+        const node = document.getElementById(id);
+        const status = document.getElementById("status");
+        if (!node) return;
+
+        // Preview uses local /images/...; clipboard must use absolute production URL for Gmail.
+        const clone = node.cloneNode(true);
+        clone.querySelectorAll("img[data-gmail-src]").forEach((img) => {
+          img.setAttribute("src", img.getAttribute("data-gmail-src"));
+          img.removeAttribute("data-gmail-src");
+        });
+        const html = clone.innerHTML;
+        const plain = [
+          "JAZZ COMBO · OrdoNonet",
+          "Dominik Ordon · +48 509 822 690",
+          "https://www.ordononet.pl",
+          "https://www.instagram.com/dominikordon",
+        ].join("\n");
+
+        const rich = '<meta charset="utf-8">' + html;
+
+        const viaEvent = () =>
+          new Promise((resolve, reject) => {
+            const onCopy = (event) => {
+              event.preventDefault();
+              event.clipboardData.setData("text/html", rich);
+              event.clipboardData.setData("text/plain", plain);
+            };
+            document.addEventListener("copy", onCopy);
+            try {
+              if (!document.execCommand("copy")) reject(new Error("copy failed"));
+              else resolve();
+            } catch (e) {
+              reject(e);
+            } finally {
+              document.removeEventListener("copy", onCopy);
+            }
+          });
+
+        try {
+          await viaEvent();
+          status.textContent = "Skopiowano " + label + ". Wklej Ctrl+V w polu podpisu Gmaila.";
+          return;
+        } catch (_) {}
+
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([rich], { type: "text/html" }),
+              "text/plain": new Blob([plain], { type: "text/plain" }),
+            }),
+          ]);
+          status.textContent = "Skopiowano " + label + ". Wklej Ctrl+V w polu podpisu Gmaila.";
+        } catch (_) {
+          status.textContent =
+            "Automatyczne kopiowanie nie wyszło — zaznacz kafelek myszką i wciśnij Ctrl+C.";
+        }
+      }
+
+      document.getElementById("copy-pl").addEventListener("click", () => copySignature("sig-pl", "PL"));
+      document.getElementById("copy-en").addEventListener("click", () => {
+        document.getElementById("sig-en").hidden = false;
+        copySignature("sig-en", "EN");
+      });
+    </script>
+  </body>
+</html>

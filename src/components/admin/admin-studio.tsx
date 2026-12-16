@@ -4,6 +4,14 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 import {
+  buildEmailSignatureHtml,
+  buildEmailSignaturePlainText,
+  copyEmailSignatureToClipboard,
+  EMAIL_SIGNATURE_IMAGE_LOCAL,
+  EMAIL_SIGNATURE_IMAGE_PRODUCTION,
+  resolveSignatureContact,
+} from "@/lib/email-signature";
+import {
   checkAdminPass,
   clearEditor,
   ensureDefaultAdminPass,
@@ -19,9 +27,10 @@ import {
   type SectionId,
 } from "@/lib/editor";
 import type { SiteContent } from "@/types/content";
+import type { Locale } from "@/types/locale";
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
-type Panel = "teksty" | "kolejnosc" | "kontakt" | "haslo";
+type Panel = "teksty" | "kolejnosc" | "kontakt" | "stopka" | "haslo";
 
 const fieldClass =
   "mt-2 w-full rounded-xl border border-white/10 bg-[#07090f] px-3 py-3 text-sm text-foreground outline-none focus-visible:border-accent";
@@ -30,6 +39,7 @@ const panels: { id: Panel; label: string }[] = [
   { id: "teksty", label: "Teksty" },
   { id: "kolejnosc", label: "Kolejność" },
   { id: "kontakt", label: "Kontakt" },
+  { id: "stopka", label: "Stopka" },
   { id: "haslo", label: "Hasło" },
 ];
 
@@ -103,8 +113,23 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
   const [busy, setBusy] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [changedPassword, setChangedPassword] = useState("");
+  const [signatureLocale, setSignatureLocale] = useState<Locale>("pl");
+  const [signatureCopied, setSignatureCopied] = useState(false);
 
   const dirty = JSON.stringify(state) !== savedJson;
+  const signatureContact = resolveSignatureContact(state.contact);
+  const signaturePreviewSplitHtml = buildEmailSignatureHtml({
+    locale: signatureLocale,
+    contact: signatureContact,
+    imageSrc: EMAIL_SIGNATURE_IMAGE_LOCAL,
+    layout: "split",
+  });
+  const signaturePreviewStackHtml = buildEmailSignatureHtml({
+    locale: signatureLocale,
+    contact: signatureContact,
+    imageSrc: EMAIL_SIGNATURE_IMAGE_LOCAL,
+    layout: "stack",
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -731,6 +756,110 @@ export function AdminStudio({ baseline }: { baseline: SiteContent }) {
           </fieldset>
         ) : null}
       </form>
+
+      {panel === "stopka" ? (
+        <section className="mt-6 space-y-6">
+          <div>
+            <h2 className="font-heading text-xl">Stopka mailowa do Gmaila</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Kompaktowy kafelek HTML pod podpis w Gmailu (
+              <span className="text-foreground">ordononet@gmail.com</span>
+              ). Dane kontaktowe biorą się z zakładki Kontakt.
+            </p>
+          </div>
+
+          <div className="flex gap-2" role="group" aria-label="Język stopki">
+            {(
+              [
+                { id: "pl" as const, label: "PL" },
+                { id: "en" as const, label: "EN" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={signatureLocale === item.id}
+                className={`inline-flex min-h-11 min-w-14 items-center justify-center rounded-full px-4 text-sm ${
+                  signatureLocale === item.id
+                    ? "bg-white text-[#07090f]"
+                    : "border border-white/15 text-foreground"
+                }`}
+                onClick={() => {
+                  setSignatureLocale(item.id);
+                  setSignatureCopied(false);
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white p-5 sm:p-6">
+            <p className="mb-4 font-sans text-sm text-[#475569]">Pozdrawiam,</p>
+            {/* Laptop: photo | text. Phone: photo on top (no horizontal scroll). */}
+            <div
+              className="hidden overflow-x-hidden text-[#141820] sm:block"
+              dangerouslySetInnerHTML={{ __html: signaturePreviewSplitHtml }}
+            />
+            <div
+              className="overflow-x-hidden text-[#141820] sm:hidden"
+              dangerouslySetInnerHTML={{ __html: signaturePreviewStackHtml }}
+            />
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-medium text-white"
+              onClick={async () => {
+                try {
+                  // Gmail signature is set on a computer — always copy the laptop (split) layout.
+                  const html = buildEmailSignatureHtml({
+                    locale: signatureLocale,
+                    contact: signatureContact,
+                    imageSrc: EMAIL_SIGNATURE_IMAGE_PRODUCTION,
+                    layout: "split",
+                  });
+                  const plain = buildEmailSignaturePlainText({
+                    locale: signatureLocale,
+                    contact: signatureContact,
+                  });
+                  await copyEmailSignatureToClipboard(html, plain);
+                  setSignatureCopied(true);
+                  setMessage("");
+                } catch {
+                  setSignatureCopied(false);
+                  setMessage("Nie udało się skopiować. Spróbuj ponownie lub użyj innej przeglądarki.");
+                }
+              }}
+            >
+              Kopiuj kafelek do Gmaila
+            </button>
+            {signatureCopied ? (
+              <p className="text-sm text-foreground" role="status">
+                Skopiowano kafelek HTML. Wklej Ctrl+V tylko w polu podpisu Gmaila (w czacie / Notatniku
+                zobaczysz sam tekst — to normalne).
+              </p>
+            ) : null}
+          </div>
+
+          <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted">
+            <li>
+              Na komputerze otwórz Gmail → Ustawienia (koło zębate) → Zobacz wszystkie ustawienia → zakładka
+              „Ogólne” → sekcja „Podpis”.
+            </li>
+            <li>
+              Utwórz podpis (np. OrdoNonet PL albo OrdoNonet EN), kliknij w pole podpisu i wklej{" "}
+              <kbd className="rounded border border-white/20 px-1.5 py-0.5 text-foreground">Ctrl</kbd>+
+              <kbd className="rounded border border-white/20 px-1.5 py-0.5 text-foreground">V</kbd>.
+            </li>
+            <li>
+              Na dole strony kliknij „Zapisz zmiany”. Powtórz dla drugiego języka, jeśli potrzebujesz obu
+              wersji.
+            </li>
+          </ol>
+        </section>
+      ) : null}
 
       {panel === "haslo" ? (
         <form onSubmit={changePassword} className="mt-6 max-w-md space-y-4 rounded-2xl border border-white/10 p-4">
