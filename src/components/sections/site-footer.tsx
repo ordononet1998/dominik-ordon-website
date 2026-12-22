@@ -7,13 +7,11 @@ export function SiteFooter({
   name,
   city,
   socials,
-  editLabel,
   socialComingSoon,
 }: {
   name: string;
   city: string;
   socials: readonly SocialLink[];
-  editLabel: string;
   socialComingSoon: string;
 }) {
   return (
@@ -21,12 +19,7 @@ export function SiteFooter({
       <div className={cn(container, "flex flex-col gap-4 text-sm text-muted sm:flex-row sm:items-center sm:justify-between")}>
         <p className="font-heading text-base text-foreground">{name}</p>
         <SocialLinks links={socials} comingSoonLabel={socialComingSoon} />
-        <p className="flex gap-4">
-          {city ? <span>{city}</span> : null}
-          <a href="/admin" className="text-foreground underline decoration-white/20 underline-offset-4">
-            {editLabel}
-          </a>
-        </p>
+        {city ? <p>{city}</p> : null}
       </div>
     </footer>
   );

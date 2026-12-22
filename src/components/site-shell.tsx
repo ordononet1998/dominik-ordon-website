@@ -134,7 +134,6 @@ export function SiteShell({ contentByLocale }: { contentByLocale: Record<Locale,
         name={content.hero.title}
         city={content.contact.city}
         socials={content.contact.socials}
-        editLabel={copy.footerEdit}
         socialComingSoon={copy.socialComingSoon}
       />
     </>

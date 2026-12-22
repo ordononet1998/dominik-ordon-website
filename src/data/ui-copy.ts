@@ -11,7 +11,6 @@ export type UiCopy = {
   openMenu: string;
   closeMenu: string;
   languageToggleAria: string;
-  footerEdit: string;
   socialComingSoon: string;
   emailCardLabel: string;
   marqueeAriaLabel: string;
@@ -82,7 +81,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
     openMenu: "Otwórz menu",
     closeMenu: "Zamknij menu",
     languageToggleAria: "Zmień język",
-    footerEdit: "Edycja",
     socialComingSoon: "w przygotowaniu",
     emailCardLabel: "Poczta",
     marqueeAriaLabel: "Tytuły utworów",
@@ -151,7 +149,6 @@ export const uiCopy: Record<Locale, UiCopy> = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     languageToggleAria: "Switch language",
-    footerEdit: "Edit",
     socialComingSoon: "coming soon",
     emailCardLabel: "Email",
     marqueeAriaLabel: "Track titles",
